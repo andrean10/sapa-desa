@@ -1,4 +1,9 @@
 import tailwindcss from "@tailwindcss/vite";
+import { modeDariEnv, pilihTargetSupabase } from "./shared/config/supabase";
+
+// Saklar .env: dev -> Supabase cloud, live -> Supabase VPS (lihat .env.example). Tanpa variabel saklar, NUXT_* lama tetap dipakai.
+const target = pilihTargetSupabase(process.env);
+if (target) console.info(`[sapa-desa] Supabase target: ${target.target.toUpperCase()} (${target.url})`);
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
@@ -12,11 +17,11 @@ export default defineNuxtConfig({
     componentDir: "@/components/ui",
   },
   runtimeConfig: {
-    supabaseServiceRoleKey: "",
+    supabaseServiceRoleKey: target?.serviceRoleKey ?? "",
     public: {
-      supabaseUrl: "",
-      supabaseAnonKey: "",
-      appMode: "test",
+      supabaseUrl: target?.url ?? "",
+      supabaseAnonKey: target?.anonKey ?? "",
+      appMode: target?.mode ?? modeDariEnv(process.env),
     },
   },
 });
