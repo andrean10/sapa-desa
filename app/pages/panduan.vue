@@ -4,6 +4,8 @@ import { PANDUAN_MASYARAKAT, PANDUAN_PETUGAS, PERANGKAT_PANDUAN } from '~~/share
 definePageMeta({ layout: 'publik' })
 useHead({ title: 'Panduan Penggunaan' })
 
+// Panduan petugas belum difinalkan; disembunyikan dulu.
+const TAMPILKAN_PETUGAS = false
 const bagian = ref<'masyarakat' | 'petugas'>('masyarakat')
 const perangkat = ref<'m' | 'd'>('m')
 </script>
@@ -19,7 +21,7 @@ const perangkat = ref<'m' | 'd'>('m')
     </section>
 
     <section class="mx-auto max-w-5xl px-5 py-12 sm:px-8 sm:py-16" aria-label="Isi panduan">
-      <div class="flex flex-wrap gap-3" role="tablist" aria-label="Pilih panduan">
+      <div v-if="TAMPILKAN_PETUGAS" class="flex flex-wrap gap-3" role="tablist" aria-label="Pilih panduan">
         <button v-for="b in [{ k: 'masyarakat', l: 'Untuk masyarakat' }, { k: 'petugas', l: 'Untuk petugas' }]" :key="b.k" type="button" role="tab" :aria-selected="bagian === b.k" class="min-h-11 rounded-full px-5 text-sm font-bold transition" :class="bagian === b.k ? 'bg-primary text-primary-foreground' : 'bg-muted text-primary hover:bg-secondary'" @click="bagian = b.k as typeof bagian">{{ b.l }}</button>
       </div>
 
@@ -42,11 +44,6 @@ const perangkat = ref<'m' | 'd'>('m')
             </li>
           </ol>
         </article>
-
-        <div class="mt-14 flex flex-wrap gap-3">
-          <NuxtLink to="/lapor" class="inline-flex min-h-12 items-center rounded-lg bg-primary px-6 font-bold text-primary-foreground">Kirim aduan</NuxtLink>
-          <NuxtLink to="/lacak" class="inline-flex min-h-12 items-center rounded-lg bg-muted px-6 font-bold text-primary">Cek aduan</NuxtLink>
-        </div>
       </template>
 
       <template v-else>

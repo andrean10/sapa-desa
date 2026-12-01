@@ -17,7 +17,7 @@ export const PANDUAN_MASYARAKAT: { id: string, judul: string, ringkas: string, l
     judul: 'Mengirim aduan',
     ringkas: 'Tanpa akun. Cukup HP atau komputer yang terhubung internet dan lokasi (GPS) aktif.',
     langkah: [
-      { judul: 'Izinkan lokasi', isi: 'Buka menu Aduan Masyarakat. Peramban akan meminta izin lokasi, pilih Izinkan. Formulir baru bisa diisi setelah lokasi Anda terdeteksi, karena aduan hanya diterima dari wilayah Provinsi Riau.', gambar: 'lapor-1-lokasi' },
+      { judul: 'Aktifkan lokasi', isi: 'Buka menu Aduan Masyarakat. Akan muncul kotak "Aktifkan lokasi perangkat". Tekan Izinkan Lokasi, lalu pilih Izinkan saat peramban meminta izin. Formulir baru bisa diisi setelah lokasi terdeteksi, karena aduan hanya diterima dari wilayah Provinsi Riau. Bila GPS atau izin lokasi mati, hidupkan dulu lalu coba lagi.', gambar: 'lapor-1-lokasi' },
       { judul: 'Isi data aduan', isi: 'Isi nama lengkap, lalu pilih Kabupaten/Kota, Kecamatan, dan Desa/Kelurahan secara berurutan. Aduan otomatis diteruskan ke kantor imigrasi yang membawahi wilayah tersebut.', gambar: 'lapor-2-isian' },
       { judul: 'Tulis aduan dan kirim', isi: 'Pilih jenis terlapor (WNA atau WNI), tulis alamat serta isi aduan sejelas mungkin, tambahkan foto bila ada, lalu tekan Kirim.', gambar: 'lapor-3-kirim' },
       { judul: 'Simpan kode aduan', isi: 'Setelah terkirim, layar menampilkan kode aduan (3 huruf dan 3 angka, contoh PZA512). Catat atau tangkap layar kode ini untuk memantau perkembangan aduan.', gambar: 'lapor-4-kode' }
@@ -28,7 +28,10 @@ export const PANDUAN_MASYARAKAT: { id: string, judul: string, ringkas: string, l
     judul: 'Memantau status aduan',
     ringkas: 'Gunakan kode aduan kapan saja untuk melihat perkembangan penanganannya.',
     langkah: [
-      { judul: 'Masukkan kode aduan', isi: 'Buka menu Cek Aduan, ketik kode aduan, lalu tekan Cek Status. Anda akan melihat status terkini, kantor yang menangani, waktu kirim, dan riwayat penanganan beserta keterangan dari petugas.', gambar: 'lacak-1-hasil' }
+      { judul: 'Masukkan kode aduan', isi: 'Buka menu Cek Aduan, ketik kode aduan (3 huruf dan 3 angka), lalu tekan Cek Status.', gambar: 'lacak-1-form' },
+      { judul: 'Aduan baru diterima', isi: 'Segera setelah dikirim, status aduan adalah Diterima. Artinya aduan sudah masuk ke kantor imigrasi yang berwenang dan menunggu diperiksa petugas.', gambar: 'lacak-2-diterima' },
+      { judul: 'Aduan sedang ditangani', isi: 'Riwayat aduan bertambah setiap kali petugas mengubah status, lengkap dengan waktu dan keterangan yang dapat dibaca pelapor. Status Ditindaklanjuti berarti aduan sedang ditangani.', gambar: 'lacak-2-ditindaklanjuti' },
+      { judul: 'Aduan selesai', isi: 'Bila penanganan sudah selesai, seluruh tahap pada bilah progres berwarna hijau dan keterangan akhir dari petugas ditampilkan di riwayat. Aduan yang tidak dapat diproses berstatus Ditolak disertai keterangannya.', gambar: 'lacak-2-selesai' }
     ]
   },
   {
@@ -36,7 +39,7 @@ export const PANDUAN_MASYARAKAT: { id: string, judul: string, ringkas: string, l
     judul: 'Membaca informasi keimigrasian',
     ringkas: 'Jawaban atas pertanyaan yang sering diajukan, dibaca sebelum atau sesudah mengadu.',
     langkah: [
-      { judul: 'Buka menu Informasi', isi: 'Pilih pertanyaan untuk membuka jawabannya. Bila daftarnya panjang, gunakan kolom pencarian di atas daftar.', gambar: 'informasi-1-faq' }
+      { judul: 'Buka menu Informasi', isi: 'Ketuk pertanyaan untuk membaca jawabannya, ketuk lagi untuk menutup. Bila daftarnya panjang, gunakan kolom pencarian di atas daftar.', gambar: 'informasi-1-faq' }
     ]
   }
 ]
