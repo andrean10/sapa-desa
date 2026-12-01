@@ -101,6 +101,7 @@ Aturan:
 8. **Foto laporan masyarakat** (`foto-laporan`) tidak punya policy baca. Untuk melihatnya, server memverifikasi akses lewat query dengan sesi user (RLS pada `laporan`), baru membuat **signed URL** dengan service role.
 9. **Tidak ada mode "bypass policy".** Pengujian memakai project staging, impersonasi akun lewat Admin API, dan saklar `validasi_lokasi_aktif` (khusus admin). Env `NUXT_PUBLIC_APP_MODE` (`dev`/`test` atau `live`) tidak boleh mengubah hak akses; ia hanya memunculkan banner dan **memilih database yang dituju**: dev memakai Supabase cloud (`SUPABASE_CLOUD_*`), live memakai Supabase VPS (`SUPABASE_VPS_*`) lewat `shared/config/supabase.ts`. Pengembangan dan pengujian dilakukan di mode dev; mode live di laptop hanya untuk memeriksa hasil akhir di database VPS. Saat saklar lokasi mati, dashboard admin menampilkan banner merah (`dashboard_admin_status`).
 10. Waktu dari database berformat UTC. Format ke `Asia/Jakarta` saat ditampilkan (termasuk sisi kiri garis timeline).
+11. **Panduan petugas hanya di dalam dashboard** (`/panduan-petugas`, lewat menu profil). Halaman publik `/panduan` hanya untuk masyarakat. Gambar panduan petugas tidak boleh di `public/`: simpan di `server/assets/panduan` dan layani lewat `/api/panduan/gambar/{nama}` yang memeriksa peran (UPT tidak boleh melihat gambar Kanwil, termasuk Peringkat).
 
 ## 7. Aturan perubahan database
 
@@ -108,7 +109,7 @@ Aturan:
 - Kalau fitur butuh kolom, fungsi, atau policy baru: berhenti, tulis permintaannya dengan jelas (tabel, kolom, alasan, siapa yang butuh), dan minta pemilik project menambahkannya.
 - Jangan membuat tabel bayangan di sisi aplikasi untuk menutup kekurangan skema.
 - Generate ulang tipe: `supabase gen types typescript --project-id <id> --schema public > shared/types/database.types.ts` (cloud) atau `--db-url <url>` (VPS).
-- Fitur yang **sengaja belum ada**, jangan dibuat sendiri: persetujuan Kanwil atas penugasan PIMPASA, pemindahan laporan antar-UPT, UI hari libur, akun Rudenim, akhir pekan untuk UPT tertentu, peta titik laporan, log aktivitas (trigger sudah ada tapi nonaktif sampai production).
+- Fitur yang **sengaja belum ada**, jangan dibuat sendiri: persetujuan Kanwil atas penugasan PIMPASA, pemindahan laporan antar-UPT, UI hari libur, akun Rudenim, akhir pekan untuk UPT tertentu, peta titik laporan, dan **halaman** log aktivitas `/admin/log` (pencatatan lewat trigger sudah aktif di VPS; di staging cloud trigger tetap nonaktif).
 
 ## 8. Gaya kode
 
@@ -134,7 +135,9 @@ Jika dokumen dan database berbeda, **database yang benar**. Laporkan selisihnya 
 Hal-hal yang masih tertunda dan **harus diingatkan ke pemilik project di awal sesi**, sampai dinyatakan selesai:
 1. **Policy database pengelolaan masih mengizinkan Kanwil.** Menu, rute, dan endpoint pengelolaan (desa binaan, penugasan, wilayah kerja, FAQ, jenis kegiatan, pengaturan) sudah khusus admin di aplikasi, tetapi RLS di tabelnya belum dibatasi. Akun Kanwil yang menembak API Supabase langsung masih bisa menulis. Perlu migrasi policy (keputusan pemilik project dan pimpinan) sebelum production.
 2. Leaked password protection Supabase Auth diaktifkan saat production (self-hosted: pakai password acak panjang dari admin).
-3. Migrasi staging ke VPS dijalankan berurutan (`migrasi-master-lengkap.sql`) sebelum kode baru dideploy, lalu generate ulang `database.types.ts` dari master.
+3. **Log aktivitas sudah aktif di VPS dan terus bertambah, tetapi belum ada retensi dan belum ada halamannya.** Perlu keputusan pemilik project: berapa lama log disimpan dan cara pembersihannya (di luar repo, lewat migrasi/pekerjaan terjadwal), lalu minta dibuatkan halaman `/admin/log` (PRD 9.3).
+
+Sudah selesai (hapus dari daftar bila sudah tidak relevan): migrasi staging ke VPS (6 berkas SQL berurutan, skema identik dengan staging, data rujukan, DBI, pegawai, dan penugasan sesuai SK Kanwil), akun admin/Kanwil/UPT, aktivasi 11 trigger `catat_*` di VPS, dan `database.types.ts` sudah sesuai skema saat ini (tidak perlu generate ulang kecuali skema berubah lagi).
 
 ## 10. Cara kerja
 

@@ -616,7 +616,7 @@ Dikerjakan lewat jalur server dan Admin API (KONTRAK_API bagian 7):
 - **Status akun** lewat saklar (switch) di kolom Status: menonaktifkan meminta konfirmasi, mengaktifkan kembali langsung diproses; tampilan dan kartu ringkasan berubah seketika. Saklar akun sendiri terkunci.
 - **Masuk sebagai** (impersonasi, untuk pengujian): membuka sesi di jendela baru dengan banner "Anda masuk sebagai {akun}"; setiap impersonasi tercatat di log saat log aktif.
 
-### 9.3 Log aktivitas `/admin/log` *(tahap akhir)*
+### 9.3 Log aktivitas `/admin/log` *(belum dibuat; pencatatan sudah aktif di VPS)*
 
 Tabel log (`log_aktivitas`): Waktu · Akun · Peran · Petugas atas nama · Aksi · Tabel · Keterangan. Filter akun, tabel, aksi, rentang tanggal. Klik baris menampilkan perbandingan `data_lama` dan `data_baru` (hanya kolom yang berubah). Tabel kosong menampilkan: "Belum ada catatan. Pencatat log baru aktif saat production." Menu dan halaman ini baru dibuat setelah log diaktifkan.
 
@@ -714,9 +714,9 @@ Jangan dibuat tanpa permintaan baru dari pemilik project:
 - Hari kerja Sabtu dan Minggu untuk UPT tertentu (pelayanan publik dan beranda imigrasi).
 - Akun Rudenim.
 - Peta (titik laporan, peta desa binaan).
-- Mode gelap, notifikasi, dan ekspor lanjutan.
+- Notifikasi dan ekspor lanjutan. (Mode gelap sudah tersedia.)
 - Pemaksaan ganti password di login pertama.
-- Log aktivitas aktif (dinyalakan saat production) dan halamannya `/admin/log`.
+- Halaman log aktivitas `/admin/log` dan retensi log (pencatatan sudah aktif di VPS).
 
 ---
 

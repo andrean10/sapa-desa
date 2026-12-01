@@ -258,7 +258,7 @@ Kosong saat ini; diisi admin/Kanwil lewat dashboard (rencana awal: apa itu Timpo
 
 ### 4.15 `log_aktivitas`
 
-Audit log, **nonaktif sampai production** (11 trigger `catat_*` berstatus disabled). Hanya admin yang bisa membaca. Tidak bisa diubah atau dihapus. Kolom: `id`, `waktu`, `akun_id`, `username`, `peran`, `kantor_id`, `pegawai_id`, `pegawai_nama`, `aksi` (`tambah`/`ubah`/`hapus`/`lainnya`), `tabel`, `baris_id`, `data_lama`, `data_baru`, `keterangan`. Tidak ada foreign key (identitas disalin sebagai teks).
+Audit log. **Aktif di VPS (production)**: 11 trigger `catat_*` berstatus enabled. Di staging cloud trigger tetap disabled. Belum ada retensi/pembersihan dan belum ada halaman `/admin/log`. Hanya admin yang bisa membaca. Tidak bisa diubah atau dihapus. Kolom: `id`, `waktu`, `akun_id`, `username`, `peran`, `kantor_id`, `pegawai_id`, `pegawai_nama`, `aksi` (`tambah`/`ubah`/`hapus`/`lainnya`), `tabel`, `baris_id`, `data_lama`, `data_baru`, `keterangan`. Tidak ada foreign key (identitas disalin sebagai teks).
 
 ### 4.16 `wilayah_riau`
 

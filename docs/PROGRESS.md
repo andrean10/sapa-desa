@@ -1,6 +1,32 @@
 # Progress SAPA DESA
 
-## Status terkini — 17 November 2026
+## Status terkini — 1 Desember 2026
+
+Dokumen ini dirangkum dari pekerjaan sesudah catatan 17 November di bawah (yang sebagian sudah usang, mis. pemilihan petugas saat login sudah dihapus).
+
+### Sudah tersedia
+
+| Area | Keadaan saat ini |
+|---|---|
+| Deploy dan database | Aplikasi berjalan di VPS (Coolify). Saklar `NUXT_PUBLIC_APP_MODE`: dev memakai Supabase cloud, live memakai Supabase VPS (`shared/config/supabase.ts`). Skema VPS dimigrasi dari staging lewat 6 berkas SQL berurutan (identik dengan staging), data rujukan, DBI, pegawai, dan penugasan sesuai SK Kanwil sudah masuk. Akun admin, Kanwil, dan 7 UPT sudah dibuat. 11 trigger `catat_*` (log aktivitas) aktif di VPS. |
+| Masyarakat | Kode aduan berawalan huruf UPT (`XXX000`). Panduan masyarakat di `/panduan` dengan tangkapan layar HP dan komputer. |
+| UPT | Login tanpa pilih petugas (perubahan status tercatat "Humas Imigrasi {UPT}"). Laporan kegiatan dengan petugas PIMPASA dari penugasan desa, halaman **detail kegiatan baca-saja** (`/upt/kegiatan/[id]`), tombol Lihat di daftar. Filter laporan masyarakat dengan wilayah berjenjang (kab./kota → kecamatan → desa); filter kegiatan dengan opsi lengkap dan saling menyaring desa ↔ petugas. |
+| Kanwil | Memantau saja: menu, rute, dan endpoint pengelolaan khusus admin; tanpa ganti password mandiri. Dashboard dengan kelompok "Kondisi saat ini" dan "Dalam periode terpilih", peringkat, pantauan, filter laporan dan kegiatan yang saling menyaring (UPT → desa binaan dan petugas), penanda dibaca UPT. |
+| Admin | Semua hak Kanwil, pengelolaan, ubah status laporan, kelola akun (nonaktifkan, reset password). |
+| Antarmuka | Mode gelap, pratinjau gambar seragam (`GaleriFoto`) tanpa tab baru, "Lainnya" selalu paling bawah di daftar jenis, panduan petugas di dalam dashboard (`/panduan-petugas`, lewat menu profil) dengan gambar yang dijaga per peran. |
+| Pengujian | `nuxt typecheck` bersih dan `vitest` lulus (30 tes). Skrip uji live `scripts/uji-live.mjs` (Playwright) tersedia untuk dijalankan terhadap domain produksi; hasilnya dijalankan pemilik project di komputernya. |
+
+### Masih terbuka (lihat juga AGENTS.md bagian 9a)
+
+- Policy RLS tabel pengelolaan masih mengizinkan Kanwil menulis lewat API Supabase langsung (menunggu keputusan pemilik project dan pimpinan).
+- Leaked password protection diaktifkan saat production.
+- Log aktivitas: belum ada retensi dan belum ada halaman `/admin/log`.
+- Uji alur end-to-end dengan akun asli untuk: filter wilayah laporan, endpoint gambar panduan (pemeriksaan peran), detail kegiatan UPT (hapus dalam batas menit), dan akses akun Kanwil ke tabel penugasan untuk filter kegiatan.
+- Fitur yang sengaja ditunda tetap seperti di AGENTS.md bagian 7.
+
+---
+
+## Riwayat — 17 November 2026 (sebagian sudah usang)
 
 Commit terakhir: `57abc67 feat: implement UPT dashboard and report management functions in upt.model.ts`.
 

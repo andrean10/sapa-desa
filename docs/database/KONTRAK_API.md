@@ -282,10 +282,14 @@ Tipis; logika di controller, query di model (lihat AGENTS.md bagian 4).
 | `/api/publik/laporan/lacak` | POST/GET | service | `lacak_laporan` + rate limit |
 | `/api/publik/lokasi/cek` | POST | service | `cek_lokasi_riau` (opsional) |
 | `/api/auth/login` | POST | anon | `signInWithPassword` dengan email dari username |
-| `/api/upt/laporan`, `/api/upt/laporan/[id]` | GET | sesi-user | daftar, detail, dan foto (signed URL) |
+| `/api/upt/laporan`, `/api/upt/laporan/[id]` | GET | sesi-user | daftar, detail, dan foto (signed URL). Filter daftar: `status`, `kelompok`, `terlambat`, `jenis`, `dari`, `sampai`, `urut`, `cari` (hanya kode aduan), `kabupatenId`, `kecamatanId`, `desaId` (kode wilayah, disaring dengan awalan kode pada `desa_kelurahan_id`) |
+| `/api/kanwil/laporan` | GET | sesi-user | daftar laporan semua UPT; filter sama seperti UPT ditambah `kantorId`, `belumDibaca` |
+| `/api/wilayah/pilihan` | GET | sesi-user | pilihan wilayah berjenjang untuk filter laporan: `kabupatenId`/`kecamatanId` (opsional) → daftar kabupaten, kecamatan, desa. UPT dikunci ke wilayah kerja kantornya; Kanwil/admin boleh `kantorId` |
+| `/api/panduan/gambar/[nama]` | GET | sesi-user | gambar panduan petugas (`{d\|m}-{login\|upt-*\|kanwil-*}.webp`); 403 bila peran tidak berhak |
 | `/api/upt/laporan/[id]/status` | POST | sesi-user | `ubah_status_laporan` |
 | `/api/upt/pegawai` | GET/POST/PATCH | sesi-user | kelola pegawai kantor |
-| `/api/upt/kegiatan` | GET/POST/PATCH/DELETE | sesi-user (+ service untuk hapus file) | laporan kegiatan PIMPASA |
+| `/api/upt/kegiatan`, `/api/upt/kegiatan/[id]` | GET/POST/PATCH/DELETE | sesi-user (+ service untuk hapus file) | laporan kegiatan PIMPASA. `GET [id]` (halaman detail UPT) juga mengembalikan `desa`, `pegawai`, `jenis`, `created_at`, `batas_menit_hapus`, `foto_urls`, `pdf_url` |
+| `/api/kanwil/kegiatan` | GET | sesi-user | daftar kegiatan semua UPT dengan `pilihan` filter: `desa` (hanya desa binaan), `pegawai` (+ `kantor_id`), `jenis`, dan `penugasan` (`pegawai_id`, `desa_id`, `kantor_id`) untuk saling-saring UPT ↔ desa ↔ petugas |
 | `/api/upt/dashboard/*` | GET | sesi-user | `dashboard_upt_*` |
 | `/api/kanwil/dashboard/*`, `/api/kanwil/peringkat/*` | GET | sesi-user | dashboard dan peringkat |
 | `/api/kanwil/dbi`, `/api/kanwil/penugasan`, `/api/kanwil/wilayah-kerja` | POST | sesi-user | `tetapkan_dbi`, `cabut_dbi`, penugasan, `ubah_wilayah_kerja` |
