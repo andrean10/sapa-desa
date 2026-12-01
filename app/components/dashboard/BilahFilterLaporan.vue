@@ -8,9 +8,9 @@ import { Checkbox } from '~/components/ui/checkbox'
 import { JENIS_TERLAPOR } from '~~/shared/config/teks'
 import { tanggalHariIniWib } from '~~/shared/utils/waktu'
 
-// Bilah filter daftar laporan: cari (utama) → status → jenis → rentang tanggal → urutan → reset.
-export type FilterLaporan = { status: string[]; jenis: string; dari: string; sampai: string; cari: string; terlambat: boolean; urut?: string }
-const properti = defineProps<{ aktif: boolean; terlambatNonaktif?: boolean }>()
+// Bilah filter daftar laporan: cari kode → status → jenis → wilayah (kab./kota → kecamatan → desa) → rentang tanggal → urutan → reset.
+export type FilterLaporan = { status: string[]; jenis: string; dari: string; sampai: string; cari: string; terlambat: boolean; urut?: string; kabupatenId: string; kecamatanId: string; desaId: string }
+const properti = defineProps<{ aktif: boolean; terlambatNonaktif?: boolean; kantorId?: string }>()
 const filter = defineModel<FilterLaporan>('filter', { required: true })
 defineEmits<{ reset: [] }>()
 const hariIni = tanggalHariIniWib()
@@ -26,8 +26,8 @@ watch(() => filter.value.cari, (nilai) => { if (nilai !== cari.value.trim()) car
   <div class="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center">
     <div class="relative min-w-0 lg:w-72">
       <Search class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-      <label for="cari-laporan" class="sr-only">Cari kode, desa, atau kecamatan</label>
-      <Input id="cari-laporan" v-model="cari" type="search" maxlength="100" placeholder="Cari kode, desa, atau kecamatan…" class="h-9 bg-card pl-9" />
+      <label for="cari-laporan" class="sr-only">Cari kode aduan</label>
+      <Input id="cari-laporan" v-model="cari" type="search" maxlength="10" placeholder="Cari kode aduan…" class="h-9 bg-card pl-9" />
     </div>
     <div class="flex flex-wrap items-center gap-2">
       <slot name="awal" />
@@ -37,6 +37,7 @@ watch(() => filter.value.cari, (nilai) => { if (nilai !== cari.value.trim()) car
         <NativeSelectOption value="">WNA & WNI</NativeSelectOption>
         <NativeSelectOption v-for="item in JENIS_TERLAPOR" :key="item.value" :value="item.value">{{ item.singkat }} saja</NativeSelectOption>
       </NativeSelect>
+      <DashboardFilterWilayah v-model:kabupaten-id="filter.kabupatenId" v-model:kecamatan-id="filter.kecamatanId" v-model:desa-id="filter.desaId" :kantor-id="properti.kantorId" />
       <div class="flex items-center gap-1.5 rounded-md border bg-card pr-1 pl-2.5 shadow-xs">
         <span class="text-xs text-muted-foreground">Masuk</span>
         <label for="filter-dari" class="sr-only">Dari tanggal</label>

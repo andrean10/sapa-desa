@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { randomUUID } from 'node:crypto'
 import { urutkanHasilNama } from '../../shared/utils/urutan'
+import { kondisiWilayah, type FilterWilayah } from '../../shared/utils/wilayah'
 import type { Database, Enums, TablesInsert } from '../../shared/types/database.types'
 
 export async function ambilDashboardUpt(client: SupabaseClient<Database>, mulai?: string, selesai?: string, kantorId?: string) {
@@ -45,7 +46,7 @@ export async function daftarLaporanUpt(client: SupabaseClient<Database>, halaman
   sampai?: string
   cari?: string
   urut?: 'asc' | 'desc'
-} = {}) {
+} & FilterWilayah = {}) {
   let idsTerlambat: string[] | undefined
   if (filter.terlambat) {
     const hasilTerlambat = await client.from('v_laporan_belum_ditanggapi').select('id')
@@ -63,19 +64,10 @@ export async function daftarLaporanUpt(client: SupabaseClient<Database>, halaman
   if (filter.dari) query = query.gte('created_at', `${filter.dari}T00:00:00+07:00`)
   if (filter.sampai) query = query.lte('created_at', `${filter.sampai}T23:59:59.999+07:00`)
   if (idsTerlambat) query = query.in('id', idsTerlambat)
-  if (filter.cari) {
-    const [desaCari, kecamatanCari] = await Promise.all([
-      client.from('desa_kelurahan').select('id').ilike('nama', `%${filter.cari}%`),
-      client.from('kecamatan').select('id').ilike('nama', `%${filter.cari}%`)
-    ])
-    if (desaCari.error || kecamatanCari.error) return { data: null, count: null, error: desaCari.error ?? kecamatanCari.error }
-    const desaKecamatan = kecamatanCari.data?.length
-      ? await client.from('desa_kelurahan').select('id').in('kecamatan_id', kecamatanCari.data.map(item => item.id))
-      : { data: [], error: null }
-    if (desaKecamatan.error) return { data: null, count: null, error: desaKecamatan.error }
-    const desaIds = [...new Set([...(desaCari.data ?? []).map(item => item.id), ...(desaKecamatan.data ?? []).map(item => item.id)])]
-    query = query.or(`kode_pelacakan.ilike.%${filter.cari}%${desaIds.length ? `,desa_kelurahan_id.in.(${desaIds.join(',')})` : ''}`)
-  }
+  // Pencarian teks hanya untuk kode aduan; wilayah disaring lewat dropdown (kabupaten → kecamatan → desa).
+  if (filter.cari) query = query.ilike('kode_pelacakan', `%${filter.cari}%`)
+  const wilayah = kondisiWilayah(filter)
+  if (wilayah) query = 'eq' in wilayah ? query.eq('desa_kelurahan_id', wilayah.eq) : query.like('desa_kelurahan_id', `${wilayah.awalan}%`)
   const hasil = await query
   if (hasil.error || !hasil.data?.length) return hasil
   const desa = await client.from('desa_kelurahan').select('id, nama, kecamatan_id').in('id', [...new Set(hasil.data.map(item => item.desa_kelurahan_id))])

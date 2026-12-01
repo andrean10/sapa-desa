@@ -18,7 +18,10 @@ const filter = reactive({
   dari: '',
   sampai: '',
   cari: '',
-  urut: 'desc'
+  urut: 'desc',
+  kabupatenId: '',
+  kecamatanId: '',
+  desaId: ''
 })
 const { daftar } = useLaporanUpt()
 const { data, pending, error, refresh } = await daftar(halaman, filter)
@@ -52,9 +55,9 @@ function pilihTab(value: string) {
   void router.replace({ query: tab.query })
 }
 
-const adaFilter = computed(() => Boolean(filter.status.length || filter.kelompok || filter.terlambat || filter.jenis || filter.dari || filter.sampai || filter.cari))
+const adaFilter = computed(() => Boolean(filter.status.length || filter.kelompok || filter.terlambat || filter.jenis || filter.dari || filter.sampai || filter.cari || filter.kabupatenId))
 function resetFilter() {
-  Object.assign(filter, { status: [], kelompok: '', terlambat: false, jenis: '', dari: '', sampai: '', cari: '', urut: 'desc' })
+  Object.assign(filter, { status: [], kelompok: '', terlambat: false, jenis: '', dari: '', sampai: '', cari: '', urut: 'desc', kabupatenId: '', kecamatanId: '', desaId: '' })
   if (Object.keys(route.query).length) void router.replace({ query: {} })
 }
 const bukaDetail = (id: string) => navigateTo(`/upt/laporan/${id}`)

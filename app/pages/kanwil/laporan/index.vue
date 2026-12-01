@@ -13,7 +13,7 @@ const bacaStatus = (nilai: unknown) => Array.isArray(nilai) ? nilai.filter((item
 
 const halaman = ref(1)
 const kantorId = ref(bacaTeks(route.query.kantorId))
-const filter = reactive({ status: bacaStatus(route.query.status), jenis: '', dari: bacaTeks(route.query.dari), sampai: bacaTeks(route.query.sampai), cari: '', terlambat: route.query.terlambat === 'true', belumDibaca: route.query.belumDibaca === 'true' })
+const filter = reactive({ status: bacaStatus(route.query.status), jenis: '', dari: bacaTeks(route.query.dari), sampai: bacaTeks(route.query.sampai), cari: '', terlambat: route.query.terlambat === 'true', urut: 'desc', kabupatenId: '', kecamatanId: '', desaId: '', belumDibaca: route.query.belumDibaca === 'true' })
 const { data, pending, error, refresh } = await useDaftarLaporanKanwil(halaman, kantorId, filter)
 watch(filter, () => { halaman.value = 1 }, { deep: true })
 watch(kantorId, () => { halaman.value = 1 })
@@ -40,8 +40,8 @@ function pilihTab(value: string) {
 const terlambatNonaktif = computed(() => filter.status.length > 0 && !filter.status.includes('diterima'))
 watch(terlambatNonaktif, (nonaktif) => { if (nonaktif) filter.terlambat = false })
 
-const adaFilter = computed(() => Boolean(filter.status.length || filter.jenis || filter.dari || filter.sampai || filter.cari || filter.terlambat || filter.belumDibaca || kantorId.value))
-function resetFilter() { Object.assign(filter, { status: [], jenis: '', dari: '', sampai: '', cari: '', terlambat: false, belumDibaca: false }); kantorId.value = '' }
+const adaFilter = computed(() => Boolean(filter.status.length || filter.jenis || filter.dari || filter.sampai || filter.cari || filter.terlambat || filter.belumDibaca || filter.kabupatenId || kantorId.value))
+function resetFilter() { Object.assign(filter, { status: [], jenis: '', dari: '', sampai: '', cari: '', terlambat: false, belumDibaca: false, urut: 'desc', kabupatenId: '', kecamatanId: '', desaId: '' }); kantorId.value = '' }
 const bukaDetail = (id: string) => navigateTo(`/kanwil/laporan/${id}`)
 </script>
 
@@ -52,7 +52,7 @@ const bukaDetail = (id: string) => navigateTo(`/kanwil/laporan/${id}`)
 
     <DashboardBingkaiTabel>
       <template #toolbar>
-        <DashboardBilahFilterLaporan v-model:filter="filter" :aktif="adaFilter" :terlambat-nonaktif="terlambatNonaktif" @reset="resetFilter">
+        <DashboardBilahFilterLaporan v-model:filter="filter" :kantor-id="kantorId" :aktif="adaFilter" :terlambat-nonaktif="terlambatNonaktif" @reset="resetFilter">
           <template #awal>
             <div class="relative">
               <Building2 class="pointer-events-none absolute top-1/2 left-2.5 z-10 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
@@ -75,13 +75,14 @@ const bukaDetail = (id: string) => navigateTo(`/kanwil/laporan/${id}`)
       </div>
       <template v-else>
         <Table class="hidden min-w-[900px] md:table">
-          <TableHeader><TableRow><TableHead>Kode</TableHead><TableHead>Masuk</TableHead><TableHead>UPT</TableHead><TableHead>Lokasi</TableHead><TableHead>Jenis</TableHead><TableHead>Status</TableHead><TableHead>Dibaca UPT</TableHead><TableHead class="w-10"><span class="sr-only">Buka</span></TableHead></TableRow></TableHeader>
+          <TableHeader><TableRow><TableHead>Kode</TableHead><TableHead>Masuk</TableHead><TableHead>UPT</TableHead><TableHead>Desa</TableHead><TableHead>Kecamatan</TableHead><TableHead>Jenis</TableHead><TableHead>Status</TableHead><TableHead>Dibaca UPT</TableHead><TableHead class="w-10"><span class="sr-only">Buka</span></TableHead></TableRow></TableHeader>
           <TableBody>
             <TableRow v-for="item in data.data" :key="item.id" class="group cursor-pointer" @click="bukaDetail(item.id)">
               <TableCell><NuxtLink :to="`/kanwil/laporan/${item.id}`" class="font-mono text-[0.8rem] font-semibold tracking-wide text-primary no-underline group-hover:underline" @click.stop>{{ item.kode_pelacakan }}</NuxtLink></TableCell>
               <TableCell class="text-muted-foreground"><DashboardWaktuRelatif :waktu="item.created_at" /></TableCell>
               <TableCell class="font-medium">{{ item.kantor }}</TableCell>
-              <TableCell><p>{{ item.desa }}</p><p class="text-xs text-muted-foreground">Kec. {{ item.kecamatan }}</p></TableCell>
+              <TableCell>{{ item.desa }}</TableCell>
+              <TableCell><p>{{ item.kecamatan }}</p><p class="text-xs text-muted-foreground">{{ item.kabupaten }}</p></TableCell>
               <TableCell><DashboardLencanaJenis :jenis="item.jenis_terlapor" /></TableCell>
               <TableCell><DashboardLencanaStatus :status="item.status" /></TableCell>
               <TableCell><DashboardLencanaDibaca :dibaca-pada="item.dibaca_pada" /></TableCell>
@@ -93,7 +94,7 @@ const bukaDetail = (id: string) => navigateTo(`/kanwil/laporan/${id}`)
           <li v-for="item in data.data" :key="item.id">
             <NuxtLink :to="`/kanwil/laporan/${item.id}`" class="grid gap-1.5 px-4 py-3.5 text-inherit no-underline active:bg-muted">
               <span class="flex items-center justify-between gap-3"><span class="font-mono text-sm font-semibold text-primary">{{ item.kode_pelacakan }}</span><DashboardLencanaStatus :status="item.status" /></span>
-              <span class="text-sm"><strong class="font-medium">{{ item.kantor }}</strong> · {{ item.desa }}, {{ item.kecamatan }}</span>
+              <span class="text-sm"><strong class="font-medium">{{ item.kantor }}</strong> · {{ item.desa }}, {{ item.kecamatan }}, {{ item.kabupaten }}</span>
               <span class="flex items-center justify-between text-xs text-muted-foreground"><DashboardWaktuRelatif :waktu="item.created_at" /><DashboardLencanaJenis :jenis="item.jenis_terlapor" /></span>
               <DashboardLencanaDibaca :dibaca-pada="item.dibaca_pada" />
             </NuxtLink>

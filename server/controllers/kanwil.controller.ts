@@ -1,5 +1,6 @@
 import { createError, getQuery, getRouterParam, readBody, type H3Event } from 'h3'
 import { buatClientSesiUser } from '../utils/supabase'
+import { idWilayahValid } from '../../shared/utils/wilayah'
 import { profilSesi } from './auth.controller'
 import { ambilDashboardKanwil, ambilPeringkatKanwil, ambilStatusAdmin, buatPenugasanKanwil, daftarDesaBinaanKanwil, daftarFaqKanwil, daftarKegiatanKanwil, daftarKantorKanwil, daftarLaporanKanwil, daftarPengaturanKanwil, daftarPantauanKanwil, daftarPenugasanKanwil, daftarWilayahKerjaKanwil, daftarWilayahPilihanKanwil, hapusFaqKanwil, pilihanFilterKegiatanKanwil, simpanNilaiPengaturanKanwil, simpanValidasiLokasiAdmin, tulisFaqKanwil, tulisJenisKegiatanKanwil, ubahPenugasanKanwil, ubahStatusDbiKanwil, ubahUrutanFaqKanwil, ubahWilayahKanwil } from '../models/kanwil.model'
 import { tanggalHariIniWib } from '../../shared/utils/waktu'
@@ -20,14 +21,18 @@ export async function daftarLaporanKanwilController(event: H3Event) {
   const dari = typeof query.dari === 'string' ? query.dari : undefined
   const sampai = typeof query.sampai === 'string' ? query.sampai : undefined
   const cariRaw = query.cari
+  const { kabupatenId, kecamatanId, desaId } = query
   const terlambat = query.terlambat === 'true'
   const belumDibaca = query.belumDibaca === 'true'
   if (!Number.isInteger(halaman) || halaman < 1 || (query.belumDibaca !== undefined && query.belumDibaca !== 'true' && query.belumDibaca !== 'false') || (kantorId && !z.string().uuid().safeParse(kantorId).success) || status.some(value => typeof value !== 'string' || !STATUS_LAPORAN.some(item => item.value === value)) || (jenis && !JENIS_TERLAPOR.some(item => item.value === jenis)) || (dari && !/^\d{4}-\d{2}-\d{2}$/.test(dari)) || (sampai && !/^\d{4}-\d{2}-\d{2}$/.test(sampai)) || (query.terlambat !== undefined && query.terlambat !== 'true' && query.terlambat !== 'false') || (cariRaw !== undefined && typeof cariRaw !== 'string')) throw createError({ statusCode: 400, statusMessage: 'Filter laporan tidak valid.' })
   validasiPeriode(dari, sampai)
   if (dari && sampai && dari > sampai) throw createError({ statusCode: 400, statusMessage: 'Rentang tanggal tidak valid.' })
-  const cari = typeof cariRaw === 'string' ? cariRaw.trim().replace(/[,%()]/g, '').slice(0, 100) : undefined
+  if ([kabupatenId, kecamatanId, desaId].some(nilai => nilai !== undefined && nilai !== '' && !idWilayahValid(nilai))) throw createError({ statusCode: 400, statusMessage: 'Filter wilayah tidak valid.' })
+  // Pencarian teks hanya untuk kode aduan (huruf dan angka).
+  const cari = typeof cariRaw === 'string' ? cariRaw.trim().replace(/[^A-Za-z0-9]/g, '').slice(0, 10) : undefined
+  const urut = query.urut === 'asc' ? 'asc' : 'desc'
   const client = buatClientSesiUser(event)
-  const [hasil, kantor] = await Promise.all([daftarLaporanKanwil(client, halaman, { kantorId, status: status as Enums<'status_laporan'>[], jenis: jenis as Enums<'jenis_terlapor'> | undefined, dari, sampai, cari, terlambat, belumDibaca }), daftarKantorKanwil(client)])
+  const [hasil, kantor] = await Promise.all([daftarLaporanKanwil(client, halaman, { kantorId, status: status as Enums<'status_laporan'>[], jenis: jenis as Enums<'jenis_terlapor'> | undefined, dari, sampai, cari, terlambat, belumDibaca, urut, kabupatenId: kabupatenId ? String(kabupatenId) : undefined, kecamatanId: kecamatanId ? String(kecamatanId) : undefined, desaId: desaId ? String(desaId) : undefined }), daftarKantorKanwil(client)])
   if (hasil.error || kantor.error) throw createError({ statusCode: 503, statusMessage: 'Daftar laporan belum dapat dimuat.' })
   return { data: hasil.data ?? [], total: hasil.count ?? 0, halaman, kantor: kantor.data ?? [] }
 }

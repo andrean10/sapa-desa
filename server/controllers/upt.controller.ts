@@ -1,5 +1,6 @@
 import { createError, getQuery, getRouterParam, readBody, readMultipartFormData, type H3Event } from 'h3'
 import { z } from 'zod'
+import { idWilayahValid } from '../../shared/utils/wilayah'
 import { JENIS_TERLAPOR, STATUS_LAPORAN } from '../../shared/config/teks'
 import { profilSesi } from './auth.controller'
 import { buatClientSesiUser } from '../utils/supabase'
@@ -75,6 +76,7 @@ export async function daftarLaporanUptController(event: H3Event) {
   const sampai = typeof query.sampai === 'string' ? query.sampai : undefined
   const urut = query.urut
   const cariMentah = query.cari
+  const { kabupatenId, kecamatanId, desaId } = query
   const tanggalValid = (nilai: string | undefined) => {
     if (!nilai || !/^\d{4}-\d{2}-\d{2}$/.test(nilai)) return false
     const tanggal = new Date(`${nilai}T00:00:00Z`)
@@ -87,7 +89,9 @@ export async function daftarLaporanUptController(event: H3Event) {
     ? status as Enums<'status_laporan'>[]
     : kelompok === 'ditangani' ? ['diverifikasi', 'ditindaklanjuti'] as Enums<'status_laporan'>[]
       : kelompok === 'final' ? ['selesai', 'ditolak'] as Enums<'status_laporan'>[] : undefined
-  const cari = typeof cariMentah === 'string' ? cariMentah.trim().replace(/[^\p{L}\p{N}\s._-]/gu, '').slice(0, 100) : undefined
+  if ([kabupatenId, kecamatanId, desaId].some(nilai => nilai !== undefined && nilai !== '' && !idWilayahValid(nilai))) throw createError({ statusCode: 400, statusMessage: 'Filter wilayah tidak valid.' })
+  // Pencarian teks hanya untuk kode aduan (huruf dan angka).
+  const cari = typeof cariMentah === 'string' ? cariMentah.trim().replace(/[^A-Za-z0-9]/g, '').slice(0, 10) : undefined
   const hasil = await daftarLaporanUpt(buatClientSesiUser(event), halaman, {
     status: statusTerpilih,
     terlambat,
@@ -95,7 +99,10 @@ export async function daftarLaporanUptController(event: H3Event) {
     dari,
     sampai,
     cari,
-    urut: urut === 'asc' ? 'asc' : 'desc'
+    urut: urut === 'asc' ? 'asc' : 'desc',
+    kabupatenId: kabupatenId ? String(kabupatenId) : undefined,
+    kecamatanId: kecamatanId ? String(kecamatanId) : undefined,
+    desaId: desaId ? String(desaId) : undefined
   })
   if (hasil.error) throw createError({ statusCode: 503, statusMessage: 'Daftar laporan belum dapat dimuat.' })
   return { data: hasil.data ?? [], total: hasil.count ?? 0, halaman }

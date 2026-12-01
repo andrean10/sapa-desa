@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database, TablesInsert } from '../../shared/types/database.types'
 import { urutkanHasilNama } from '../../shared/utils/urutan'
+import { kondisiWilayah, type FilterWilayah } from '../../shared/utils/wilayah'
 
 export async function ambilDashboardKanwil(client: SupabaseClient<Database>, mulai?: string, selesai?: string) {
   const parameter = { ...(mulai && { p_mulai: mulai }), ...(selesai && { p_selesai: selesai }) }
@@ -50,7 +51,8 @@ export async function daftarLaporanKanwil(client: SupabaseClient<Database>, hala
   cari?: string
   terlambat?: boolean
   belumDibaca?: boolean
-} = {}) {
+  urut?: 'asc' | 'desc'
+} & FilterWilayah = {}) {
   let idsTerlambat: string[] | undefined
   if (filter.terlambat) {
     let terlambat = client.from('v_laporan_belum_ditanggapi').select('id')
@@ -60,7 +62,7 @@ export async function daftarLaporanKanwil(client: SupabaseClient<Database>, hala
     idsTerlambat = (daftarTerlambat.data ?? []).flatMap(item => item.id ? [item.id] : [])
     if (!idsTerlambat.length) return { data: [], count: 0, error: null }
   }
-  let query = client.from('laporan').select('id, kode_pelacakan, status, jenis_terlapor, created_at, desa_kelurahan_id, kantor_id, laporan_dibaca!left(dibaca_pada)', { count: 'exact' }).order('created_at', { ascending: false }).range((halaman - 1) * 20, halaman * 20 - 1)
+  let query = client.from('laporan').select('id, kode_pelacakan, status, jenis_terlapor, created_at, desa_kelurahan_id, kantor_id, laporan_dibaca!left(dibaca_pada)', { count: 'exact' }).order('created_at', { ascending: filter.urut === 'asc' }).range((halaman - 1) * 20, halaman * 20 - 1)
   if (filter.kantorId) query = query.eq('kantor_id', filter.kantorId)
   if (filter.status?.length) query = query.in('status', filter.status)
   if (filter.jenis) query = query.eq('jenis_terlapor', filter.jenis)
@@ -68,17 +70,10 @@ export async function daftarLaporanKanwil(client: SupabaseClient<Database>, hala
   if (filter.sampai) query = query.lte('created_at', `${filter.sampai}T23:59:59.999+07:00`)
   if (idsTerlambat) query = query.in('id', idsTerlambat)
   if (filter.belumDibaca) query = query.is('laporan_dibaca', null)
-  if (filter.cari) {
-    const [desaCari, kecamatanCari] = await Promise.all([
-      client.from('desa_kelurahan').select('id').ilike('nama', `%${filter.cari}%`),
-      client.from('kecamatan').select('id').ilike('nama', `%${filter.cari}%`)
-    ])
-    if (desaCari.error || kecamatanCari.error) return { data: null, count: null, error: desaCari.error ?? kecamatanCari.error }
-    const desaKecamatan = kecamatanCari.data?.length ? await client.from('desa_kelurahan').select('id').in('kecamatan_id', kecamatanCari.data.map(item => item.id)) : { data: [], error: null }
-    if (desaKecamatan.error) return { data: null, count: null, error: desaKecamatan.error }
-    const desaIds = [...new Set([...(desaCari.data ?? []).map(item => item.id), ...(desaKecamatan.data ?? []).map(item => item.id)])]
-    query = query.or(`kode_pelacakan.ilike.%${filter.cari}%${desaIds.length ? `,desa_kelurahan_id.in.(${desaIds.join(',')})` : ''}`)
-  }
+  // Pencarian teks hanya untuk kode aduan; wilayah disaring lewat dropdown (kabupaten → kecamatan → desa).
+  if (filter.cari) query = query.ilike('kode_pelacakan', `%${filter.cari}%`)
+  const wilayah = kondisiWilayah(filter)
+  if (wilayah) query = 'eq' in wilayah ? query.eq('desa_kelurahan_id', wilayah.eq) : query.like('desa_kelurahan_id', `${wilayah.awalan}%`)
   const hasil = await query
   if (hasil.error || !hasil.data?.length) return hasil
   const idsDesa = [...new Set(hasil.data.map(item => item.desa_kelurahan_id))]
@@ -94,7 +89,7 @@ export async function daftarLaporanKanwil(client: SupabaseClient<Database>, hala
     const lokasiDesa = desa.data?.find(v => v.id === item.desa_kelurahan_id)
     const lokasiKecamatan = kecamatan.data?.find(v => v.id === lokasiDesa?.kecamatan_id)
     const { laporan_dibaca: dibaca, ...baris } = item
-    return { ...baris, dibaca_pada: dibaca?.dibaca_pada ?? null, desa: lokasiDesa?.nama ?? 'Desa tidak tersedia', kecamatan: kabupaten.data?.find(v => v.id === lokasiKecamatan?.kabupaten_id)?.nama ?? 'Kabupaten/kota tidak tersedia', kantor: kantor.data?.find(v => v.id === item.kantor_id)?.nama_singkat ?? 'UPT tidak tersedia' }
+    return { ...baris, dibaca_pada: dibaca?.dibaca_pada ?? null, desa: lokasiDesa?.nama ?? 'Desa tidak tersedia', kecamatan: lokasiKecamatan?.nama ?? 'Kecamatan tidak tersedia', kabupaten: kabupaten.data?.find(v => v.id === lokasiKecamatan?.kabupaten_id)?.nama ?? 'Kabupaten/kota tidak tersedia', kantor: kantor.data?.find(v => v.id === item.kantor_id)?.nama_singkat ?? 'UPT tidak tersedia' }
   }) }
 }
 
