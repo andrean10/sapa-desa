@@ -72,7 +72,8 @@ export const NAVIGASI_PUBLIK = [
   { label: 'Beranda', href: '/' },
   { label: 'Informasi', href: '/informasi' },
   { label: 'Aduan Masyarakat', href: '/lapor' },
-  { label: 'Cek Aduan', href: '/lacak' }
+  { label: 'Cek Aduan', href: '/lacak' },
+  { label: 'Panduan', href: '/panduan' }
 ] as const
 
 export const TEKS_LANDING = {
