@@ -51,6 +51,16 @@ const LANGKAH_LOGIN: LangkahPanduan = { judul: 'Isi username dan kata sandi', is
 export const PANDUAN_UPT: TopikPanduan[] = [
   { id: 'upt-login', judul: 'Masuk ke akun', ringkas: 'Satu akun dipakai bersama oleh petugas satu kantor.', langkah: [LANGKAH_LOGIN] },
   {
+    id: 'upt-kegiatan',
+    judul: 'Membuat laporan kegiatan PIMPASA',
+    ringkas: 'Dibuat setelah kegiatan di Desa Binaan Imigrasi selesai dilakukan.',
+    langkah: [
+      { judul: 'Buka daftar laporan kegiatan', isi: 'Menu Laporan Kegiatan memuat kegiatan yang sudah dilaporkan kantor Anda. Tekan tombol tambah untuk membuat laporan baru.', gambar: 'upt-5-kegiatan-daftar' },
+      { judul: 'Isi informasi kegiatan', isi: 'Pilih desa binaan, tanggal, dan jenis kegiatan. Petugas PIMPASA dipilih hanya dari petugas yang ditugaskan di desa tersebut. Isi jumlah peserta, dan petugas pengganti bila PIMPASA berhalangan.', gambar: 'upt-4-kegiatan-baru' },
+      { judul: 'Tulis hasil dan unggah dokumentasi', isi: 'Tulis uraian, hasil, dan tindak lanjut (minimal 10 karakter). Unggah maksimal 3 foto kegiatan dan satu laporan PDF bila ada, lalu tekan Simpan laporan.', gambar: 'upt-6-kegiatan-lampiran' }
+    ]
+  },
+  {
     id: 'upt-aduan',
     judul: 'Merespons aduan masyarakat',
     ringkas: 'Aduan yang masuk otomatis ditujukan ke kantor yang membawahi wilayahnya. Anda hanya melihat aduan kantor sendiri.',
@@ -60,21 +70,21 @@ export const PANDUAN_UPT: TopikPanduan[] = [
       { judul: 'Ubah status aduan', isi: 'Di halaman detail, pilih status berikutnya dan tulis keterangan bila perlu, lalu tekan Simpan status. Keterangan dapat dibaca pelapor, jadi gunakan bahasa yang sopan dan jangan menulis identitas orang asing. Perubahan tercatat otomatis sebagai Humas Imigrasi dengan nama kantor Anda.', gambar: 'upt-3-detail' },
       { judul: 'Periksa riwayat status', isi: 'Setiap perubahan status tersimpan di bagian Riwayat status lengkap dengan waktu dan keterangannya, sama seperti yang dilihat pelapor saat mengecek kode aduan.', gambar: 'upt-3b-riwayat' }
     ]
-  },
-  {
-    id: 'upt-kegiatan',
-    judul: 'Membuat laporan kegiatan PIMPASA',
-    ringkas: 'Dibuat setelah kegiatan di Desa Binaan Imigrasi selesai dilakukan.',
-    langkah: [
-      { judul: 'Buka daftar laporan kegiatan', isi: 'Menu Laporan Kegiatan memuat kegiatan yang sudah dilaporkan kantor Anda. Tekan tombol tambah untuk membuat laporan baru.', gambar: 'upt-5-kegiatan-daftar' },
-      { judul: 'Isi informasi kegiatan', isi: 'Pilih desa binaan, tanggal, dan jenis kegiatan. Petugas PIMPASA dipilih hanya dari petugas yang ditugaskan di desa tersebut. Isi jumlah peserta, dan petugas pengganti bila PIMPASA berhalangan.', gambar: 'upt-4-kegiatan-baru' },
-      { judul: 'Tulis hasil dan unggah dokumentasi', isi: 'Tulis uraian, hasil, dan tindak lanjut (minimal 10 karakter). Unggah maksimal 3 foto kegiatan dan satu laporan PDF bila ada, lalu tekan Simpan laporan.', gambar: 'upt-6-kegiatan-lampiran' }
-    ]
   }
 ]
 
 export const PANDUAN_KANWIL: TopikPanduan[] = [
   { id: 'kanwil-login', judul: 'Masuk ke akun', ringkas: 'Akun Kanwil bersifat memantau: dapat melihat seluruh data tetapi tidak mengubah status aduan.', langkah: [LANGKAH_LOGIN] },
+  {
+    id: 'kanwil-kegiatan',
+    judul: 'Memantau laporan kegiatan PIMPASA',
+    ringkas: 'Lihat kegiatan yang dilaporkan UPT di desa binaan, lengkap dengan dokumentasinya.',
+    langkah: [
+      { judul: 'Buka daftar laporan kegiatan', isi: 'Menu Laporan Kegiatan memuat kegiatan dari semua UPT. Saring berdasarkan kantor, desa, atau periode, lalu pilih satu kegiatan.', gambar: 'kanwil-6-kegiatan-daftar' },
+      { judul: 'Baca detail kegiatan', isi: 'Halaman detail menampilkan jenis dan tanggal kegiatan, uraian hasil dan tindak lanjut, UPT, desa binaan, petugas PIMPASA (serta petugas pengganti bila ada), dan jumlah peserta.', gambar: 'kanwil-7-kegiatan-detail' },
+      { judul: 'Lihat foto dan PDF dokumentasi', isi: 'Foto kegiatan muncul di bagian Lampiran. Ketuk foto untuk memperbesar, lalu geser untuk melihat foto berikutnya. Bila UPT mengunggah laporan PDF, tombol Buka PDF laporan tersedia di bagian yang sama.', gambar: 'kanwil-8-kegiatan-foto' }
+    ]
+  },
   {
     id: 'kanwil-aduan',
     judul: 'Memantau aduan masyarakat',
@@ -85,16 +95,6 @@ export const PANDUAN_KANWIL: TopikPanduan[] = [
       { judul: 'Periksa pantauan aduan terlambat', isi: 'Menu Pantauan menampilkan aduan yang belum ditangani melewati batas waktu, beserta kantor yang bertanggung jawab.', gambar: 'kanwil-3-pantauan' },
       { judul: 'Telusuri daftar laporan', isi: 'Menu Laporan Masyarakat memuat aduan dari semua UPT. Saring berdasarkan kantor, status, atau penanda belum dibaca UPT.', gambar: 'kanwil-4-laporan' },
       { judul: 'Baca detail dan riwayat aduan', isi: 'Halaman detail menampilkan isi aduan, lokasi, penanda sudah atau belum dibaca UPT, dan riwayat status lengkap dengan keterangan petugas.', gambar: 'kanwil-5-laporan-detail' }
-    ]
-  },
-  {
-    id: 'kanwil-kegiatan',
-    judul: 'Memantau laporan kegiatan PIMPASA',
-    ringkas: 'Lihat kegiatan yang dilaporkan UPT di desa binaan, lengkap dengan dokumentasinya.',
-    langkah: [
-      { judul: 'Buka daftar laporan kegiatan', isi: 'Menu Laporan Kegiatan memuat kegiatan dari semua UPT. Saring berdasarkan kantor, desa, atau periode, lalu pilih satu kegiatan.', gambar: 'kanwil-6-kegiatan-daftar' },
-      { judul: 'Baca detail kegiatan', isi: 'Halaman detail menampilkan jenis dan tanggal kegiatan, uraian hasil dan tindak lanjut, UPT, desa binaan, petugas PIMPASA (serta petugas pengganti bila ada), dan jumlah peserta.', gambar: 'kanwil-7-kegiatan-detail' },
-      { judul: 'Lihat foto dan PDF dokumentasi', isi: 'Foto kegiatan muncul di bagian Lampiran. Ketuk foto untuk memperbesar, lalu geser untuk melihat foto berikutnya. Bila UPT mengunggah laporan PDF, tombol Buka PDF laporan tersedia di bagian yang sama.', gambar: 'kanwil-8-kegiatan-foto' }
     ]
   }
 ]

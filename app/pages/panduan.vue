@@ -33,8 +33,6 @@ const perangkat = ref<'m' | 'd'>('m')
       <div class="inline-flex rounded-full bg-muted p-1 mt-6" role="group" aria-label="Pilih tampilan perangkat">
         <button v-for="p in PERANGKAT_PANDUAN" :key="p.kunci" type="button" :aria-pressed="perangkat === p.kunci" class="min-h-10 rounded-full px-4 text-sm font-bold transition" :class="perangkat === p.kunci ? 'bg-primary text-primary-foreground' : 'text-primary'" @click="perangkat = p.kunci">{{ p.label }}</button>
       </div>
-      <p v-if="bagian !== 'masyarakat'" class="mt-6 max-w-2xl leading-7 text-muted-foreground">Akun petugas dibuat oleh admin. Gunakan <NuxtLink to="/masuk" class="font-bold text-primary underline">halaman Login</NuxtLink> untuk masuk. Gambar memakai data contoh.</p>
-
       <article v-for="topik in daftar" :id="topik.id" :key="topik.id" class="mt-12">
         <h2 class="text-2xl font-black tracking-tight text-primary sm:text-3xl">{{ topik.judul }}</h2>
         <p class="mt-2 max-w-2xl leading-7 text-muted-foreground">{{ topik.ringkas }}</p>
