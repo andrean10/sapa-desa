@@ -121,13 +121,20 @@ export async function daftarKegiatanKanwil(client: SupabaseClient<Database>, hal
   return { ...hasil, data: hasil.data.map(item => ({ ...item, desa: desa.data?.find(v => v.id === item.desa_id)?.nama ?? 'Desa tidak tersedia', pegawai: pegawai.data?.find(v => v.id === item.pegawai_id)?.nama ?? 'Pegawai tidak tersedia', jenis: jenis.data?.find(v => v.id === item.jenis_kegiatan_id)?.nama ?? 'Jenis tidak tersedia', kantor: kantor.data?.find(v => v.id === item.kantor_id)?.nama_singkat ?? 'UPT tidak tersedia' })) }
 }
 
+/** Opsi filter kegiatan: hanya desa binaan (bukan seluruh desa Riau), pegawai beserta kantornya, dan penugasan untuk saling-saring desa ↔ petugas ↔ UPT. */
 export async function pilihanFilterKegiatanKanwil(client: SupabaseClient<Database>) {
-  const [desa, pegawai, jenis] = await Promise.all([
-    client.from('desa_kelurahan').select('id, nama').order('nama'),
-    client.from('pegawai').select('id, nama').order('nama'),
+  const [penugasan, desaDbi, pegawai, jenis] = await Promise.all([
+    client.from('desa_binaan_pegawai').select('pegawai_id, desa_id, kantor_id'),
+    client.from('desa_kelurahan').select('id, nama').eq('dbi', true).order('nama'),
+    client.from('pegawai').select('id, nama, kantor_id').order('nama'),
     client.from('jenis_kegiatan').select('id, nama').order('nama').then(urutkanHasilNama)
   ])
-  return { desa, pegawai, jenis }
+  // Desa yang pernah ditugaskan tetap dapat dicari walau tidak lagi berstatus DBI.
+  const idDesaDbi = new Set((desaDbi.data ?? []).map(item => item.id))
+  const idDesaLain = [...new Set((penugasan.data ?? []).map(item => item.desa_id))].filter(id => !idDesaDbi.has(id))
+  const desaLain = idDesaLain.length ? await client.from('desa_kelurahan').select('id, nama').in('id', idDesaLain) : { data: [], error: null }
+  const desa = { data: [...(desaDbi.data ?? []), ...(desaLain.data ?? [])].sort((a, b) => a.nama.localeCompare(b.nama, 'id')), error: desaDbi.error ?? desaLain.error }
+  return { desa, pegawai, jenis, penugasan }
 }
 
 export async function daftarWilayahPilihanKanwil(client: SupabaseClient<Database>, kabupatenId?: string, kecamatanId?: string) {

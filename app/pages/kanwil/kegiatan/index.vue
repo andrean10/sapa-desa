@@ -16,6 +16,26 @@ const filter = reactive({ hanyaDiganti: false, dari: awalBulan, sampai: hariIni,
 const { data, pending, error, refresh } = await useDaftarKegiatanKanwil(halaman, kantorId, filter)
 watch(filter, () => { halaman.value = 1 }, { deep: true })
 watch(kantorId, () => { halaman.value = 1 })
+// Opsi saling menyaring: UPT → desa binaan dan petugas kantor itu; desa → petugasnya; petugas → desa tempat ditugaskan.
+// Penugasan yang sudah berakhir ikut dihitung agar kegiatan lama tetap bisa dicari.
+const penugasan = computed(() => data.value.pilihan.penugasan)
+const desaPilihan = computed(() => {
+  const semua = data.value.pilihan.desa
+  if (!kantorId.value && !filter.pegawaiId) return semua
+  const idDesa = new Set(penugasan.value.filter(item => (!kantorId.value || item.kantor_id === kantorId.value) && (!filter.pegawaiId || item.pegawai_id === filter.pegawaiId)).map(item => item.desa_id))
+  return semua.filter(item => idDesa.has(item.id))
+})
+const pegawaiPilihan = computed(() => {
+  const semua = data.value.pilihan.pegawai.filter(item => !kantorId.value || item.kantor_id === kantorId.value)
+  if (!filter.desaId) return semua
+  const idPegawai = new Set(penugasan.value.filter(item => item.desa_id === filter.desaId).map(item => item.pegawai_id))
+  return semua.filter(item => idPegawai.has(item.id))
+})
+// Pilihan yang tak lagi cocok dengan pasangannya dikosongkan agar daftar tidak tampak kosong tanpa sebab.
+watch([() => kantorId.value, () => filter.desaId, () => filter.pegawaiId], () => {
+  if (filter.desaId && !desaPilihan.value.some(item => item.id === filter.desaId)) filter.desaId = ''
+  if (filter.pegawaiId && !pegawaiPilihan.value.some(item => item.id === filter.pegawaiId)) filter.pegawaiId = ''
+})
 const adaFilter = computed(() => Boolean(kantorId.value || filter.hanyaDiganti || filter.desaId || filter.jenisId || filter.pegawaiId || filter.dari !== awalBulan || filter.sampai !== hariIni))
 // Reset kembali ke bawaan PRD 7.4: bulan berjalan.
 function resetFilter() { Object.assign(filter, { hanyaDiganti: false, dari: awalBulan, sampai: hariIni, desaId: '', jenisId: '', pegawaiId: '' }); kantorId.value = '' }
@@ -43,11 +63,11 @@ const bukaDetail = (id: string) => navigateTo(`/kanwil/kegiatan/${id}`)
             <input id="filter-sampai" v-model="filter.sampai" type="date" :min="filter.dari" :max="hariIni" class="h-8 w-32 bg-transparent text-sm outline-none">
           </div>
           <label for="filter-desa" class="sr-only">Desa</label>
-          <NativeSelect id="filter-desa" v-model="filter.desaId" class="h-9 w-40 bg-card"><NativeSelectOption value="">Semua desa</NativeSelectOption><NativeSelectOption v-for="item in data.pilihan.desa" :key="item.id" :value="item.id">{{ item.nama }}</NativeSelectOption></NativeSelect>
+          <NativeSelect id="filter-desa" v-model="filter.desaId" class="h-9 w-40 bg-card"><NativeSelectOption value="">Semua desa</NativeSelectOption><NativeSelectOption v-for="item in desaPilihan" :key="item.id" :value="item.id">{{ item.nama }}</NativeSelectOption></NativeSelect>
           <label for="filter-jenis" class="sr-only">Jenis kegiatan</label>
           <NativeSelect id="filter-jenis" v-model="filter.jenisId" class="h-9 w-44 bg-card"><NativeSelectOption value="">Semua jenis</NativeSelectOption><NativeSelectOption v-for="item in data.pilihan.jenis" :key="item.id" :value="item.id">{{ item.nama }}</NativeSelectOption></NativeSelect>
           <label for="filter-petugas" class="sr-only">Petugas</label>
-          <NativeSelect id="filter-petugas" v-model="filter.pegawaiId" class="h-9 w-40 bg-card"><NativeSelectOption value="">Semua petugas</NativeSelectOption><NativeSelectOption v-for="item in data.pilihan.pegawai" :key="item.id" :value="item.id">{{ item.nama }}</NativeSelectOption></NativeSelect>
+          <NativeSelect id="filter-petugas" v-model="filter.pegawaiId" class="h-9 w-40 bg-card"><NativeSelectOption value="">Semua petugas</NativeSelectOption><NativeSelectOption v-for="item in pegawaiPilihan" :key="item.id" :value="item.id">{{ item.nama }}</NativeSelectOption></NativeSelect>
           <label class="flex h-9 cursor-pointer items-center gap-2 rounded-md border bg-card px-3 text-sm shadow-xs"><Checkbox v-model="filter.hanyaDiganti" />Hanya yang digantikan</label>
           <Button v-if="adaFilter" variant="ghost" class="h-9 text-muted-foreground" @click="resetFilter"><X class="size-4" />Reset</Button>
         </div>

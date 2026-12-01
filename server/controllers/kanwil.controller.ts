@@ -95,8 +95,8 @@ export async function daftarKegiatanKanwilController(event: H3Event) {
   if (dari && sampai && dari > sampai) throw createError({ statusCode: 400, statusMessage: 'Rentang tanggal kegiatan tidak valid.' })
   const client = buatClientSesiUser(event)
   const [hasil, kantor, pilihan] = await Promise.all([daftarKegiatanKanwil(client, halaman, { kantorId, hanyaDiganti, dari, sampai, desaId, jenisId, pegawaiId }), daftarKantorKanwil(client), pilihanFilterKegiatanKanwil(client)])
-  if (hasil.error || kantor.error || pilihan.desa.error || pilihan.pegawai.error || pilihan.jenis.error) throw createError({ statusCode: 503, statusMessage: 'Daftar kegiatan belum dapat dimuat.' })
-  return { data: (hasil.data ?? []).map(({ foto_paths, pdf_path, ...item }) => ({ ...item, jumlah_foto: foto_paths.length, ada_pdf: Boolean(pdf_path) })), total: hasil.count ?? 0, halaman, kantor: kantor.data ?? [], pilihan: { desa: pilihan.desa.data ?? [], pegawai: pilihan.pegawai.data ?? [], jenis: pilihan.jenis.data ?? [] } }
+  if (hasil.error || kantor.error || pilihan.desa.error || pilihan.pegawai.error || pilihan.jenis.error || pilihan.penugasan.error) throw createError({ statusCode: 503, statusMessage: 'Daftar kegiatan belum dapat dimuat.' })
+  return { data: (hasil.data ?? []).map(({ foto_paths, pdf_path, ...item }) => ({ ...item, jumlah_foto: foto_paths.length, ada_pdf: Boolean(pdf_path) })), total: hasil.count ?? 0, halaman, kantor: kantor.data ?? [], pilihan: { desa: pilihan.desa.data ?? [], pegawai: pilihan.pegawai.data ?? [], jenis: pilihan.jenis.data ?? [], penugasan: pilihan.penugasan.data ?? [] } }
 }
 
 export async function detailKegiatanKanwilController(event: H3Event) {
