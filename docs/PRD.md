@@ -616,9 +616,13 @@ Dikerjakan lewat jalur server dan Admin API (KONTRAK_API bagian 7):
 - **Status akun** lewat saklar (switch) di kolom Status: menonaktifkan meminta konfirmasi, mengaktifkan kembali langsung diproses; tampilan dan kartu ringkasan berubah seketika. Saklar akun sendiri terkunci.
 - **Masuk sebagai** (impersonasi, untuk pengujian): membuka sesi di jendela baru dengan banner "Anda masuk sebagai {akun}"; setiap impersonasi tercatat di log saat log aktif.
 
-### 9.3 Log aktivitas `/admin/log` *(belum dibuat; pencatatan sudah aktif di VPS)*
+### 9.3 Log aktivitas `/admin/log`
 
-Tabel log (`log_aktivitas`): Waktu · Akun · Peran · Petugas atas nama · Aksi · Tabel · Keterangan. Filter akun, tabel, aksi, rentang tanggal. Klik baris menampilkan perbandingan `data_lama` dan `data_baru` (hanya kolom yang berubah). Tabel kosong menampilkan: "Belum ada catatan. Pencatat log baru aktif saat production." Menu dan halaman ini baru dibuat setelah log diaktifkan.
+Menu "Log aktivitas" (grup Admin, ikon gulungan) hanya untuk admin; rute dan endpoint `GET /api/admin/log` dijaga admin. Tabel `log_aktivitas`, terbaru dulu, 20 baris per halaman: **Waktu** (WIB) · **Akun** (username, peran, kantor) · **Aksi** (Tambah/Ubah/Hapus) · **Data** (nama tabel yang ramah, mis. "Penugasan PIMPASA") · **Keterangan** (ringkasan: kolom yang berubah, atau teks keterangan bila ada). Di HP berupa daftar kartu.
+
+Filter: cari username akun, data (11 tabel yang dicatat: penugasan, desa/DBI, FAQ, hari libur, jenis kegiatan, wilayah kerja, laporan kegiatan, pegawai, pengaturan, akun, riwayat status aduan), aksi, dan rentang tanggal (WIB), serta Reset. Klik baris membuka dialog perbandingan: **Ubah** menampilkan kolom Kolom · Sebelum · Sesudah (trigger hanya menyimpan kolom yang berubah), **Tambah** menampilkan isi baris baru, **Hapus** isi baris yang dihapus. Status kosong: "Belum ada catatan."
+
+Catatan: trigger tidak mencatat tabel `laporan` (aduan masyarakat) dan `laporan_dibaca`. Kolom "petugas atas nama" tidak ditampilkan karena header `x-bertugas-id` tidak dipakai lagi. Catatan tidak dapat diubah atau dihapus dari aplikasi; retensi ditangani di luar repo.
 
 ---
 
@@ -716,7 +720,7 @@ Jangan dibuat tanpa permintaan baru dari pemilik project:
 - Peta (titik laporan, peta desa binaan).
 - Notifikasi dan ekspor lanjutan. (Mode gelap sudah tersedia.)
 - Pemaksaan ganti password di login pertama.
-- Halaman log aktivitas `/admin/log` dan retensi log (pencatatan sudah aktif di VPS).
+- Retensi/pembersihan log aktivitas (pencatatan aktif di VPS dan halaman `/admin/log` sudah ada).
 
 ---
 

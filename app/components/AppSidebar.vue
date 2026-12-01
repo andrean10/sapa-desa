@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Activity, BookOpenText, Building2, ChartNoAxesCombined, ClipboardList, FileText, LayoutDashboard, Map as IkonPeta, MapPinned, Settings, ShieldCheck, UserRoundCog, Users } from '@lucide/vue'
+import { Activity, BookOpenText, Building2, ChartNoAxesCombined, ClipboardList, FileText, LayoutDashboard, Map as IkonPeta, MapPinned, ScrollText, Settings, ShieldCheck, UserRoundCog, Users } from '@lucide/vue'
 import type { LucideIcon } from '@lucide/vue'
 import { APP_NAME } from '~~/shared/config/app'
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail, useSidebar } from '~/components/ui/sidebar'
@@ -15,7 +15,7 @@ watch(() => route.path, tutupDiHp)
 const IKON: Record<string, LucideIcon> = {
   '/upt': LayoutDashboard, '/kanwil': LayoutDashboard, '/upt/laporan': FileText, '/kanwil/laporan': FileText, '/upt/kegiatan': ClipboardList, '/kanwil/kegiatan': ClipboardList,
   '/upt/pegawai': Users, '/upt/profil': Building2, '/kanwil/peringkat': ChartNoAxesCombined, '/kanwil/pantauan': Activity, '/kanwil/desa-binaan': MapPinned,
-  '/kanwil/penugasan': UserRoundCog, '/kanwil/wilayah-kerja': IkonPeta, '/kanwil/faq': BookOpenText, '/kanwil/pengaturan': Settings, '/admin/status': ShieldCheck, '/admin/akun': Users
+  '/kanwil/penugasan': UserRoundCog, '/kanwil/wilayah-kerja': IkonPeta, '/kanwil/faq': BookOpenText, '/kanwil/pengaturan': Settings, '/admin/status': ShieldCheck, '/admin/akun': Users, '/admin/log': ScrollText
 }
 const grup = computed(() => kelompokMenu(profil.value?.peran ?? 'upt'))
 const sidebarProps = computed(() => ({ collapsible: props.collapsible, side: props.side, variant: props.variant }))

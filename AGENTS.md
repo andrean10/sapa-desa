@@ -109,7 +109,7 @@ Aturan:
 - Kalau fitur butuh kolom, fungsi, atau policy baru: berhenti, tulis permintaannya dengan jelas (tabel, kolom, alasan, siapa yang butuh), dan minta pemilik project menambahkannya.
 - Jangan membuat tabel bayangan di sisi aplikasi untuk menutup kekurangan skema.
 - Generate ulang tipe: `supabase gen types typescript --project-id <id> --schema public > shared/types/database.types.ts` (cloud) atau `--db-url <url>` (VPS).
-- Fitur yang **sengaja belum ada**, jangan dibuat sendiri: persetujuan Kanwil atas penugasan PIMPASA, pemindahan laporan antar-UPT, UI hari libur, akun Rudenim, akhir pekan untuk UPT tertentu, peta titik laporan, dan **halaman** log aktivitas `/admin/log` (pencatatan lewat trigger sudah aktif di VPS; di staging cloud trigger tetap nonaktif).
+- Fitur yang **sengaja belum ada**, jangan dibuat sendiri: persetujuan Kanwil atas penugasan PIMPASA, pemindahan laporan antar-UPT, UI hari libur, akun Rudenim, akhir pekan untuk UPT tertentu, peta titik laporan, retensi/pembersihan log aktivitas (pencatatan lewat trigger aktif di VPS dan halaman `/admin/log` sudah ada; di staging cloud trigger tetap nonaktif).
 
 ## 8. Gaya kode
 
@@ -135,7 +135,7 @@ Jika dokumen dan database berbeda, **database yang benar**. Laporkan selisihnya 
 Hal-hal yang masih tertunda dan **harus diingatkan ke pemilik project di awal sesi**, sampai dinyatakan selesai:
 1. **Policy database pengelolaan masih mengizinkan Kanwil.** Menu, rute, dan endpoint pengelolaan (desa binaan, penugasan, wilayah kerja, FAQ, jenis kegiatan, pengaturan) sudah khusus admin di aplikasi, tetapi RLS di tabelnya belum dibatasi. Akun Kanwil yang menembak API Supabase langsung masih bisa menulis. Perlu migrasi policy (keputusan pemilik project dan pimpinan) sebelum production.
 2. Leaked password protection Supabase Auth diaktifkan saat production (self-hosted: pakai password acak panjang dari admin).
-3. **Log aktivitas sudah aktif di VPS dan terus bertambah, tetapi belum ada retensi dan belum ada halamannya.** Perlu keputusan pemilik project: berapa lama log disimpan dan cara pembersihannya (di luar repo, lewat migrasi/pekerjaan terjadwal), lalu minta dibuatkan halaman `/admin/log` (PRD 9.3).
+3. **Log aktivitas aktif di VPS dan terus bertambah, belum ada retensi.** Halaman `/admin/log` sudah ada. Perlu keputusan pemilik project: berapa lama log disimpan dan cara pembersihannya (di luar repo, lewat migrasi/pekerjaan terjadwal).
 
 Sudah selesai (hapus dari daftar bila sudah tidak relevan): migrasi staging ke VPS (6 berkas SQL berurutan, skema identik dengan staging, data rujukan, DBI, pegawai, dan penugasan sesuai SK Kanwil), akun admin/Kanwil/UPT, aktivasi 11 trigger `catat_*` di VPS, dan `database.types.ts` sudah sesuai skema saat ini (tidak perlu generate ulang kecuali skema berubah lagi).
 

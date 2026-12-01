@@ -245,3 +245,24 @@ export const TEKS_LOGIN = {
   masuk: 'Masuk',
   gagal: 'Login belum dapat diproses.'
 } as const
+
+/** Tabel yang dicatat trigger log aktivitas (11 trigger `catat_*`), dengan nama yang ramah dibaca. */
+export const TABEL_LOG = [
+  { value: 'desa_binaan_pegawai', label: 'Penugasan PIMPASA' },
+  { value: 'desa_kelurahan', label: 'Desa/kelurahan (DBI)' },
+  { value: 'faq', label: 'FAQ' },
+  { value: 'hari_libur', label: 'Hari libur' },
+  { value: 'jenis_kegiatan', label: 'Jenis kegiatan' },
+  { value: 'kabupaten', label: 'Wilayah kerja UPT' },
+  { value: 'laporan_pimpasa', label: 'Laporan kegiatan PIMPASA' },
+  { value: 'pegawai', label: 'Pegawai' },
+  { value: 'pengaturan', label: 'Pengaturan' },
+  { value: 'profiles', label: 'Akun' },
+  { value: 'riwayat_status', label: 'Riwayat status aduan' }
+] as const
+
+export const AKSI_LOG = [
+  { value: 'tambah', label: 'Tambah' },
+  { value: 'ubah', label: 'Ubah' },
+  { value: 'hapus', label: 'Hapus' }
+] as const

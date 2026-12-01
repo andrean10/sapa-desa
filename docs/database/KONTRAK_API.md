@@ -294,6 +294,7 @@ Tipis; logika di controller, query di model (lihat AGENTS.md bagian 4).
 | `/api/kanwil/dashboard/*`, `/api/kanwil/peringkat/*` | GET | sesi-user | dashboard dan peringkat |
 | `/api/kanwil/dbi`, `/api/kanwil/penugasan`, `/api/kanwil/wilayah-kerja` | POST | sesi-user | `tetapkan_dbi`, `cabut_dbi`, penugasan, `ubah_wilayah_kerja` |
 | `/api/pengaturan`, `/api/faq`, `/api/jenis-kegiatan` | GET/PATCH/POST | sesi-user | pengaturan dan konten |
+| `/api/admin/log` | GET | sesi-user (admin) | daftar `log_aktivitas` (terbaru dulu, 20/halaman). Filter: `akun` (username), `tabel`, `aksi`, `dari`, `sampai` (WIB) |
 | `/api/admin/akun/*` | POST | service | tahap akhir: buat akun, reset password, impersonasi |
 
 Setiap route non-publik harus memeriksa peran dari sesi sebelum memanggil controller (middleware), walaupun database sudah membatasi lewat RLS. Dua lapis lebih mudah di-debug.

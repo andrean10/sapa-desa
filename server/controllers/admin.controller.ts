@@ -1,8 +1,10 @@
-import { createError, getRequestURL, getRouterParam, readBody, type H3Event } from 'h3'
+import { createError, getQuery, getRequestURL, getRouterParam, readBody, type H3Event } from 'h3'
 import { z } from 'zod'
 import { AUTH_EMAIL_DOMAIN } from '../../shared/config/app'
 import { profilSesi } from './auth.controller'
-import { buatClientServiceRole } from '../utils/supabase'
+import { buatClientServiceRole, buatClientSesiUser } from '../utils/supabase'
+import { AKSI_LOG, TABEL_LOG } from '../../shared/config/teks'
+import { daftarLogAktivitas } from '../models/log.model'
 import { apakahAdminAktifTerakhir, buatAkunAdmin, cabutSemuaSesiAkun, linkImpersonasiAdmin, resetPasswordAkunAdmin, ubahAkunAktifAdmin } from '../models/admin.model'
 
 async function pastikanAdmin(event: H3Event) {
@@ -67,4 +69,24 @@ export async function impersonasi(event: H3Event) {
   tujuan.searchParams.set('token_hash', tokenHash)
   tujuan.searchParams.set('type', 'magiclink')
   return { url: tujuan.toString() }
+}
+
+/** Daftar log aktivitas (khusus admin). Filter: akun (username), tabel, aksi, rentang tanggal WIB. */
+export async function daftarLog(event: H3Event) {
+  await pastikanAdmin(event)
+  const query = getQuery(event)
+  const halaman = Number(query.halaman ?? 1)
+  const teks = (nilai: unknown) => typeof nilai === 'string' && nilai ? nilai : undefined
+  const akun = teks(query.akun)?.trim().replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 50)
+  const tabel = teks(query.tabel)
+  const aksi = teks(query.aksi)
+  const dari = teks(query.dari)
+  const sampai = teks(query.sampai)
+  const tanggalValid = (nilai?: string) => !nilai || /^\d{4}-\d{2}-\d{2}$/.test(nilai)
+  if (!Number.isInteger(halaman) || halaman < 1 || (tabel && !TABEL_LOG.some(item => item.value === tabel)) || (aksi && !AKSI_LOG.some(item => item.value === aksi)) || !tanggalValid(dari) || !tanggalValid(sampai) || (dari && sampai && dari > sampai)) {
+    throw createError({ statusCode: 400, statusMessage: 'Filter log tidak valid.' })
+  }
+  const hasil = await daftarLogAktivitas(buatClientSesiUser(event), halaman, { akun, tabel, aksi, dari, sampai })
+  if (hasil.error) throw createError({ statusCode: 503, statusMessage: 'Log aktivitas belum dapat dimuat.' })
+  return { data: hasil.data ?? [], total: hasil.count ?? 0, halaman, kantor: hasil.kantor }
 }
