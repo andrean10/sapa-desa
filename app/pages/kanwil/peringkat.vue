@@ -43,7 +43,7 @@ const maksDesa = computed(() => Math.max(1, ...data.value.desa.map(item => item.
         <ol v-else class="divide-y border-t">
           <li v-for="item in kolom.baris" :key="item.id" class="grid grid-cols-[2.25rem_1fr_auto] items-center gap-3 px-5 py-3" :class="item.peringkat <= 3 && item.nilai > 0 ? 'bg-emas/[0.06]' : ''">
             <span class="grid size-8 place-items-center rounded-full text-sm font-semibold tabular-nums" :class="item.peringkat <= 3 && item.nilai > 0 ? 'bg-emas text-emas-foreground shadow-sm' : 'bg-muted text-muted-foreground'"><Medal v-if="item.peringkat === 1 && item.nilai > 0" class="size-4" aria-label="Peringkat 1" /><template v-else>{{ item.peringkat }}</template></span>
-            <div class="min-w-0"><p class="truncate font-medium">{{ item.nama }}</p><div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true"><div class="h-full rounded-full bg-linear-to-r from-chart-2 to-chart-1" :style="{ width: `${item.nilai / item.maks * 100}%` }" /></div></div>
+            <div class="min-w-0"><p class="line-clamp-2 font-medium leading-snug sm:truncate">{{ item.nama }}</p><div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true"><div class="h-full rounded-full bg-linear-to-r from-chart-2 to-chart-1" :style="{ width: `${item.nilai / item.maks * 100}%` }" /></div></div>
             <p class="text-right"><span class="text-lg font-semibold tabular-nums">{{ formatAngkaIndonesia(item.nilai) }}</span><span class="block text-xs text-muted-foreground">{{ kolom.satuan }}</span></p>
           </li>
         </ol>

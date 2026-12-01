@@ -1,12 +1,17 @@
 <script setup lang="ts">
-import { PANDUAN_MASYARAKAT, PANDUAN_PETUGAS, PERANGKAT_PANDUAN } from '~~/shared/config/panduan'
+import { PANDUAN_KANWIL, PANDUAN_MASYARAKAT, PANDUAN_UPT, PERANGKAT_PANDUAN } from '~~/shared/config/panduan'
 
 definePageMeta({ layout: 'publik' })
 useHead({ title: 'Panduan Penggunaan' })
 
-const TAMPILKAN_PETUGAS = true
-const bagian = ref<'masyarakat' | 'petugas'>('masyarakat')
-const daftar = computed(() => (bagian.value === 'masyarakat' ? PANDUAN_MASYARAKAT : PANDUAN_PETUGAS))
+const BAGIAN = [
+  { kunci: 'masyarakat', label: 'Untuk masyarakat' },
+  { kunci: 'upt', label: 'Petugas UPT' },
+  { kunci: 'kanwil', label: 'Petugas Kanwil' }
+] as const
+type Bagian = typeof BAGIAN[number]['kunci']
+const bagian = ref<Bagian>('masyarakat')
+const daftar = computed(() => ({ masyarakat: PANDUAN_MASYARAKAT, upt: PANDUAN_UPT, kanwil: PANDUAN_KANWIL })[bagian.value])
 const perangkat = ref<'m' | 'd'>('m')
 </script>
 
@@ -21,14 +26,14 @@ const perangkat = ref<'m' | 'd'>('m')
     </section>
 
     <section class="mx-auto max-w-5xl px-5 py-12 sm:px-8 sm:py-16" aria-label="Isi panduan">
-      <div v-if="TAMPILKAN_PETUGAS" class="flex flex-wrap gap-3" role="tablist" aria-label="Pilih panduan">
-        <button v-for="b in [{ k: 'masyarakat', l: 'Untuk masyarakat' }, { k: 'petugas', l: 'Untuk petugas' }]" :key="b.k" type="button" role="tab" :aria-selected="bagian === b.k" class="min-h-11 rounded-full px-5 text-sm font-bold transition" :class="bagian === b.k ? 'bg-primary text-primary-foreground' : 'bg-muted text-primary hover:bg-secondary'" @click="bagian = b.k as typeof bagian">{{ b.l }}</button>
+      <div class="flex flex-wrap gap-3" role="tablist" aria-label="Pilih panduan">
+        <button v-for="b in BAGIAN" :key="b.kunci" type="button" role="tab" :aria-selected="bagian === b.kunci" class="min-h-11 rounded-full px-5 text-sm font-bold transition" :class="bagian === b.kunci ? 'bg-primary text-primary-foreground' : 'bg-muted text-primary hover:bg-secondary'" @click="bagian = b.kunci">{{ b.label }}</button>
       </div>
 
       <div class="inline-flex rounded-full bg-muted p-1 mt-6" role="group" aria-label="Pilih tampilan perangkat">
         <button v-for="p in PERANGKAT_PANDUAN" :key="p.kunci" type="button" :aria-pressed="perangkat === p.kunci" class="min-h-10 rounded-full px-4 text-sm font-bold transition" :class="perangkat === p.kunci ? 'bg-primary text-primary-foreground' : 'text-primary'" @click="perangkat = p.kunci">{{ p.label }}</button>
       </div>
-      <p v-if="bagian === 'petugas'" class="mt-6 max-w-2xl leading-7 text-muted-foreground">Akun petugas dibuat oleh admin. Gunakan <NuxtLink to="/masuk" class="font-bold text-primary underline">halaman Login</NuxtLink> untuk masuk. Gambar memakai data contoh.</p>
+      <p v-if="bagian !== 'masyarakat'" class="mt-6 max-w-2xl leading-7 text-muted-foreground">Akun petugas dibuat oleh admin. Gunakan <NuxtLink to="/masuk" class="font-bold text-primary underline">halaman Login</NuxtLink> untuk masuk. Gambar memakai data contoh.</p>
 
       <article v-for="topik in daftar" :id="topik.id" :key="topik.id" class="mt-12">
         <h2 class="text-2xl font-black tracking-tight text-primary sm:text-3xl">{{ topik.judul }}</h2>
