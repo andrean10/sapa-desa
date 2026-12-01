@@ -13,8 +13,10 @@ definePageMeta({ layout: 'dashboard', title: 'Laporan Kegiatan' })
 
 const route = useRoute()
 const router = useRouter()
-const { daftar, hapus } = useKegiatanUpt()
+const { daftar, hapus, opsi } = useKegiatanUpt()
 const { data, pending, error, refresh } = await daftar()
+// Opsi filter diambil dari data kantor (semua desa binaan, pegawai, jenis), bukan hanya dari kegiatan yang sudah ada.
+const { data: opsiData } = useAsyncData('upt-kegiatan-opsi-filter', () => opsi(), { lazy: true })
 const pesan = ref('')
 const bulan = ref(tanggalHariIniWib().slice(0, 7))
 const desaDipilih = ref('')
@@ -41,9 +43,42 @@ watch(formTerbuka, (terbuka) => {
 })
 
 const kegiatan = computed(() => data.value?.data ?? [])
-const desaPilihan = computed(() => [...new Map(kegiatan.value.map(item => [item.desa_id, item.desa])).entries()])
-const jenisPilihan = computed(() => urutkanNamaLainnyaTerakhir([...new Map(kegiatan.value.map(item => [item.jenis_kegiatan_id, item.jenis])).entries()], ([, nama]) => nama))
-const pegawaiPilihan = computed(() => [...new Map(kegiatan.value.map(item => [item.pegawai_id, item.pegawai])).entries()])
+type Pilihan = [id: string, nama: string]
+const gabung = (dasar: Pilihan[], tambahan: Pilihan[]): Pilihan[] => [...new Map([...tambahan, ...dasar]).entries()]
+const urut = (daftarPilihan: Pilihan[]) => urutkanNamaLainnyaTerakhir(daftarPilihan, ([, nama]) => nama)
+
+// Keterkaitan desa ↔ petugas dari seluruh penugasan (termasuk yang sudah berakhir, karena daftar menampilkan riwayat)
+// ditambah pasangan yang tampak pada kegiatan yang ada.
+const pasangan = computed(() => [
+  ...(opsiData.value?.penugasan ?? []).map(item => [item.desa_id, item.pegawai_id] as const),
+  ...kegiatan.value.map(item => [item.desa_id, item.pegawai_id] as const)
+])
+const semuaDesa = computed(() => gabung(
+  (opsiData.value?.desa ?? []).map(item => [item.desa_id, item.desa] as Pilihan),
+  kegiatan.value.map(item => [item.desa_id, item.desa] as Pilihan)
+))
+const semuaPegawai = computed(() => gabung(
+  (opsiData.value?.pegawai ?? []).map(item => [item.id, item.nama] as Pilihan),
+  kegiatan.value.map(item => [item.pegawai_id, item.pegawai] as Pilihan)
+))
+const jenisPilihan = computed(() => urut(gabung(
+  (opsiData.value?.jenis ?? []).map(item => [item.id, item.nama] as Pilihan),
+  kegiatan.value.map(item => [item.jenis_kegiatan_id, item.jenis] as Pilihan)
+)))
+// Desa dipilih → hanya petugas di desa itu; petugas dipilih → hanya desa tempat petugas itu ditugaskan.
+const desaPilihan = computed(() => {
+  if (!pegawaiDipilih.value) return urut(semuaDesa.value)
+  const idDesa = new Set(pasangan.value.filter(([, pegawaiId]) => pegawaiId === pegawaiDipilih.value).map(([desaId]) => desaId))
+  return urut(semuaDesa.value.filter(([id]) => idDesa.has(id)))
+})
+const pegawaiPilihan = computed(() => {
+  if (!desaDipilih.value) return urut(semuaPegawai.value)
+  const idPegawai = new Set(pasangan.value.filter(([desaId]) => desaId === desaDipilih.value).map(([, pegawaiId]) => pegawaiId))
+  return urut(semuaPegawai.value.filter(([id]) => idPegawai.has(id)))
+})
+// Pilihan yang tidak lagi cocok dengan pasangannya dikosongkan agar daftar tidak tampak kosong tanpa sebab.
+watch(desaDipilih, () => { if (pegawaiDipilih.value && !pegawaiPilihan.value.some(([id]) => id === pegawaiDipilih.value)) pegawaiDipilih.value = '' })
+watch(pegawaiDipilih, () => { if (desaDipilih.value && !desaPilihan.value.some(([id]) => id === desaDipilih.value)) desaDipilih.value = '' })
 const terlihat = computed(() => kegiatan.value.filter(item =>
   (!bulan.value || item.tanggal_kegiatan.startsWith(bulan.value)) &&
   (!desaDipilih.value || item.desa_id === desaDipilih.value) &&
