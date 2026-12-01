@@ -454,7 +454,7 @@ Dua kolom di desktop (konten kiri, timeline dan aksi kanan); satu kolom di layar
 | 2 | Kantor | teks tampilan | nama kantor dari akun; bukan isian |
 | 3 | Desa binaan | dropdown | wajib; hanya desa binaan di wilayah kantor (`dashboard_upt_desa_binaan`); menampilkan nama desa dan kecamatan. Terisi otomatis bila datang dari `?desa=` |
 | 4 | Petugas PIMPASA | dropdown | wajib; hanya PIMPASA yang ditugaskan di desa terpilih pada tanggal kegiatan (SK Kanwil). Satu petugas: terpilih otomatis dan dropdown dikunci. Dua atau lebih: dipilih. Tidak ada PIMPASA aktif: peringatan "Hubungi Kanwil" dan tombol simpan nonaktif. Aturan yang sama dijaga trigger database |
-| 4a | Petugas Pengganti | teks bebas | opsional, maks. 150 karakter, **tanpa dropdown**. Diisi hanya bila PIMPASA berhalangan (cuti, sakit, dll.) dan kegiatan dilakukan petugas lain atas perintah KASI INTELDAKIM; kosong berarti PIMPASA sendiri yang terjun. Petugas Pengganti tidak harus pegawai kantor |
+| 4a | Petugas Pengganti | teks bebas | opsional, maks. 150 karakter, **tanpa dropdown**. Diisi hanya bila PIMPASA berhalangan (cuti, sakit, dll.) dan kegiatan dilakukan petugas lain; kosong berarti PIMPASA sendiri yang terjun. Petugas Pengganti tidak harus pegawai kantor |
 | 5 | Jenis kegiatan | dropdown | wajib; hanya jenis aktif |
 | 6 | Jumlah peserta | angka | wajib; bilangan bulat 1–100000. Kolom kosong dengan contoh "Contoh: 25"; saat simpan bila kosong/kurang dari 1: pesan merah "Jumlah peserta minimal 1 orang." dan halaman menggulir ke kolom itu |
 | 7 | Uraian, hasil, dan tindak lanjut | area teks | wajib; 10–5000 karakter; penghitung |

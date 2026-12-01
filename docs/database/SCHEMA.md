@@ -220,7 +220,7 @@ Data awal (7): Deteksi Dini, Lainnya, Konsultasi Masyarakat, Pemantauan Wilayah,
 | foto_paths | text[] | M, default `{}` | path di bucket `foto-kegiatan`, **maksimal 3** (check `cardinality <= 3`), tanpa duplikat, tiap path diawali folder kantor (dijaga trigger `laporan_pimpasa_cek`) |
 | pdf_path | text | O | path di bucket `laporan-pdf` |
 | pegawai_id | uuid | FK → pegawai, NOT NULL | **wajib PIMPASA yang ditugaskan di desa itu pada `tanggal_kegiatan`** (dijaga trigger `laporan_pimpasa_cek`), aktif dan satu kantor |
-| petugas_pengganti_nama | text | opsional, maks. 150 | nama petugas yang menggantikan PIMPASA (teks bebas, atas perintah KASI INTELDAKIM). Spasi saja dijadikan NULL. NULL = PIMPASA sendiri yang terjun; UI menyembunyikannya |
+| petugas_pengganti_nama | text | opsional, maks. 150 | nama petugas yang menggantikan PIMPASA (teks bebas). Spasi saja dijadikan NULL. NULL = PIMPASA sendiri yang terjun; UI menyembunyikannya |
 
 Trigger `laporan_pimpasa_cek` memaksakan semua aturan di atas, termasuk: path file harus diawali folder `kantor_id` akun, dan `desa_id`/`kantor_id` tidak bisa diganti saat update.
 

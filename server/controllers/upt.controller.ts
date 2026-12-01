@@ -207,7 +207,7 @@ const skemaKegiatan = z.object({
   jenis_kegiatan_id: z.string().uuid(),
   jumlah_peserta: z.coerce.number().int().min(1).max(100000),
   uraian_hasil: z.string().trim().min(10).max(5000),
-  // Nama petugas yang menggantikan PIMPASA (atas perintah KASI INTELDAKIM). Kosong = PIMPASA sendiri yang terjun.
+  // Nama petugas yang menggantikan PIMPASA (teks bebas). Kosong = PIMPASA sendiri yang terjun.
   petugas_pengganti_nama: z.string().trim().max(150).optional(),
   foto_paths: z.array(z.string()).max(3).optional(),
   pdf_path: z.string().optional()

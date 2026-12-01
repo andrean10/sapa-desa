@@ -13,7 +13,6 @@ import {
 } from "@lucide/vue";
 import { toast } from "vue-sonner";
 import { BATAS_FILE } from "~~/shared/config/batas-file";
-import { labelPemrosesAduan } from "~~/shared/utils/jabatan";
 import { tanggalHariIniWib } from "~~/shared/utils/waktu";
 import { kompresFoto } from "~/utils/foto";
 
@@ -103,7 +102,6 @@ const petugasPimpasa = computed(() =>
 const tanpaPimpasa = computed(
   () => Boolean(isian.desa_id) && !memuat.value && petugasPimpasa.value.length === 0,
 );
-const jabatanPemroses = computed(() => labelPemrosesAduan(profilKantor.value?.kantor?.nama));
 const pegawaiAsli = ref("");
 // Satu PIMPASA: terpilih otomatis dan dikunci. Beberapa: pilih salah satu. Saat mengubah laporan lama, petugas aslinya dipertahankan.
 watch(
@@ -476,9 +474,7 @@ async function simpan() {
               />
               <FieldDescription
                 >Isi hanya bila PIMPASA berhalangan (cuti, sakit, dan
-                sebagainya) dan kegiatan dilakukan petugas lain atas perintah
-                {{ jabatanPemroses }}. Kosongkan bila PIMPASA sendiri yang
-                terjun.</FieldDescription
+                sebagainya) dan kegiatan dilakukan petugas lain</FieldDescription
               >
             </Field>
           </FieldGroup>
