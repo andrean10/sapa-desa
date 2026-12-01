@@ -31,7 +31,7 @@ const LABEL = { upt: 'Petugas UPT', kanwil: 'Petugas Kanwil' } as const
               <h3 class="mt-3 text-lg font-extrabold text-primary">{{ l.judul }}</h3>
               <p class="mt-2 leading-7 text-muted-foreground">{{ l.isi }}</p>
             </div>
-            <img v-if="l.gambar" :src="alamatGambarPanduan(l.gambar, perangkat, true)" :alt="`Contoh tampilan: ${l.judul}`" loading="lazy" class="w-full rounded-xl border border-border shadow-sm" :class="perangkat === 'm' ? 'max-w-[260px] justify-self-center lg:justify-self-start' : ''">
+            <GambarPanduan v-if="l.gambar" :src="alamatGambarPanduan(l.gambar, perangkat, true)" :alt="`Contoh tampilan: ${l.judul}`" :mobile="perangkat === 'm'" />
           </li>
         </ol>
       </article>
