@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CalendarDays, ClipboardList, FileSearch, FileText, Image, MapPinned, Paperclip, Pencil, Plus, RotateCw, Trash2, Users, X } from '@lucide/vue'
+import { CalendarDays, ClipboardList, Eye, FileSearch, FileText, Image, MapPinned, Paperclip, Pencil, Plus, RotateCw, Trash2, Users, X } from '@lucide/vue'
 import { toast } from 'vue-sonner'
 import { formatTanggalWib, tanggalHariIniWib } from '~~/shared/utils/waktu'
 import KegiatanForm from '~/components/upt/KegiatanForm.vue'
@@ -150,6 +150,7 @@ async function konfirmasiHapus(id: string) {
               <TableCell><div class="flex gap-1.5"><span v-if="item.foto_paths.length" class="inline-flex size-7 items-center justify-center rounded-md bg-info-muda text-info" :title="`${item.foto_paths.length} foto dokumentasi`"><Image class="size-3.5" /><span class="sr-only">Foto</span></span><span v-if="item.pdf_path" class="inline-flex size-7 items-center justify-center rounded-md bg-bahaya-muda text-destructive" title="Laporan PDF"><FileText class="size-3.5" /><span class="sr-only">PDF</span></span><span v-if="!item.foto_paths.length && !item.pdf_path" class="text-muted-foreground">—</span></div></TableCell>
               <TableCell>
                 <div class="flex items-center justify-end gap-1">
+                  <Button size="sm" variant="ghost" as-child><NuxtLink :to="`/upt/kegiatan/${item.id}`" class="no-underline"><Eye class="size-3.5" />Lihat</NuxtLink></Button>
                   <Button size="sm" variant="ghost" @click="bukaUbah(item.id)"><Pencil class="size-3.5" />Ubah</Button>
                   <AlertDialog v-if="sisaMenit(item) > 0">
                     <AlertDialogTrigger as-child><Button size="sm" variant="ghost" class="text-destructive hover:bg-bahaya-muda hover:text-destructive" :title="`Dapat dihapus ${sisaMenit(item)} menit lagi`"><Trash2 class="size-3.5" />Hapus</Button></AlertDialogTrigger>
@@ -165,7 +166,7 @@ async function konfirmasiHapus(id: string) {
           <li v-for="item in terlihat" :key="item.id" class="grid gap-2 px-4 py-3.5">
             <div class="flex items-start justify-between gap-3"><div><p class="font-medium">{{ item.desa }}</p><p class="text-xs text-muted-foreground">{{ formatTanggalWib(item.tanggal_kegiatan) }} · {{ item.jenis }}</p></div><span v-if="item.petugas_pengganti_nama" class="rounded-full bg-peringatan-muda px-2 py-0.5 text-xs font-semibold text-peringatan">Digantikan</span></div>
             <p class="text-sm text-muted-foreground">{{ item.pegawai }} · {{ item.jumlah_peserta }} peserta</p>
-            <div class="flex items-center justify-between gap-2"><span v-if="sisaMenit(item) > 0" class="text-xs text-muted-foreground">Dapat dihapus {{ sisaMenit(item) }} menit lagi</span><Button size="sm" variant="outline" class="ml-auto" @click="bukaUbah(item.id)">Ubah laporan</Button></div>
+            <div class="flex items-center justify-between gap-2"><span v-if="sisaMenit(item) > 0" class="text-xs text-muted-foreground">Dapat dihapus {{ sisaMenit(item) }} menit lagi</span><div class="ml-auto flex gap-2"><Button size="sm" variant="outline" as-child><NuxtLink :to="`/upt/kegiatan/${item.id}`" class="no-underline">Lihat</NuxtLink></Button><Button size="sm" variant="outline" @click="bukaUbah(item.id)">Ubah</Button></div></div>
           </li>
         </ul>
       </template>

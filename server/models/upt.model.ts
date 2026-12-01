@@ -227,8 +227,27 @@ export async function tambahKegiatanUpt(client: SupabaseClient<Database>, data: 
 }
 
 export async function detailKegiatanUpt(client: SupabaseClient<Database>, id: string) {
-  return await client.from('laporan_pimpasa').select('id, tanggal_kegiatan, desa_id, pegawai_id, jenis_kegiatan_id, jumlah_peserta, uraian_hasil, foto_paths, pdf_path, petugas_pengganti_nama, kantor_id')
+  const hasil = await client.from('laporan_pimpasa').select('id, tanggal_kegiatan, desa_id, pegawai_id, jenis_kegiatan_id, jumlah_peserta, uraian_hasil, foto_paths, pdf_path, petugas_pengganti_nama, kantor_id, created_at')
     .eq('id', id).maybeSingle()
+  if (hasil.error || !hasil.data) return { data: null, error: hasil.error }
+  const kegiatan = hasil.data
+  // Nama desa, petugas, dan jenis untuk halaman detail baca-saja; batas hapus dipakai untuk menampilkan tombol Hapus.
+  const [desa, pegawai, jenis, pengaturan] = await Promise.all([
+    client.from('desa_kelurahan').select('nama').eq('id', kegiatan.desa_id).maybeSingle(),
+    client.from('pegawai').select('nama').eq('id', kegiatan.pegawai_id).maybeSingle(),
+    client.from('jenis_kegiatan').select('nama').eq('id', kegiatan.jenis_kegiatan_id).maybeSingle(),
+    client.from('pengaturan').select('nilai').eq('kunci', 'batas_menit_hapus_laporan').maybeSingle()
+  ])
+  const galat = desa.error ?? pegawai.error ?? jenis.error ?? pengaturan.error
+  if (galat) return { data: null, error: galat }
+  const batas = Number.parseInt(pengaturan.data?.nilai ?? '10', 10)
+  return { error: null, data: {
+    ...kegiatan,
+    desa: desa.data?.nama ?? 'Desa tidak tersedia',
+    pegawai: pegawai.data?.nama ?? 'Pegawai tidak tersedia',
+    jenis: jenis.data?.nama ?? 'Jenis tidak tersedia',
+    batas_menit_hapus: Number.isInteger(batas) ? batas : 10
+  } }
 }
 
 export async function ubahKegiatanUpt(client: SupabaseClient<Database>, id: string, perubahan: {

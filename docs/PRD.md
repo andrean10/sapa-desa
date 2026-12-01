@@ -155,7 +155,8 @@ Grafik memakai komponen chart bawaan shadcn-vue.
 | `/upt/laporan` | Daftar laporan masyarakat |
 | `/upt/laporan/[id]` | Detail dan ubah status |
 | `/upt/kegiatan` | Daftar laporan kegiatan PIMPASA |
-| `/upt/kegiatan/baru`, `/upt/kegiatan/[id]` | Form buat dan ubah |
+| `/upt/kegiatan/baru`, `?edit={id}` | Form buat dan ubah (dialog di `/upt/kegiatan`) |
+| `/upt/kegiatan/[id]` | Detail laporan kegiatan (baca saja) dengan tombol Ubah dan Hapus |
 | `/upt/pegawai` | Kelola pegawai kantor |
 | `/upt/profil` | Profil kantor, wilayah, petugas PIMPASA |
 
@@ -446,7 +447,11 @@ Dua kolom di desktop (konten kiri, timeline dan aksi kanan); satu kolom di layar
 - Tombol **Buat Laporan Kegiatan** di atas tabel.
 - Kosong: "Belum ada laporan kegiatan bulan ini." dengan tombol Buat.
 
-### 7.5 Form laporan kegiatan `/upt/kegiatan/baru` dan `/upt/kegiatan/[id]`
+### 7.4a Detail laporan kegiatan `/upt/kegiatan/[id]`
+
+Halaman baca saja, tampilannya sama dengan detail Kanwil (komponen `DashboardIsiKegiatan`): jenis, tanggal, uraian hasil, ringkasan (desa binaan, petugas PIMPASA, petugas pengganti, jumlah peserta), lampiran (foto dengan pratinjau, PDF). Di bawah judul ada **Ubah laporan** (membuka form di `/upt/kegiatan?edit={id}`) dan **Hapus** (hanya selama masih dalam batas menit hapus, dengan keterangan sisa waktu). Daftar `/upt/kegiatan` punya tombol **Lihat** ke halaman ini.
+
+### 7.5 Form laporan kegiatan `/upt/kegiatan/baru` dan `?edit={id}`
 
 | # | Label | Jenis | Aturan |
 |---|---|---|---|

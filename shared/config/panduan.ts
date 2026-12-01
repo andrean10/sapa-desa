@@ -60,9 +60,10 @@ export const PANDUAN_UPT: TopikPanduan[] = [
     judul: 'Membuat laporan kegiatan PIMPASA',
     ringkas: 'Dibuat setelah kegiatan di Desa Binaan Imigrasi selesai dilakukan.',
     langkah: [
-      { judul: 'Buka daftar laporan kegiatan', isi: 'Menu Laporan Kegiatan memuat kegiatan yang sudah dilaporkan kantor Anda. Tekan tombol tambah untuk membuat laporan baru.', gambar: 'upt-5-kegiatan-daftar' },
+      { judul: 'Buka daftar laporan kegiatan', isi: 'Menu Laporan Kegiatan memuat kegiatan yang sudah dilaporkan kantor Anda. Tekan tombol tambah untuk membuat laporan baru, atau Lihat untuk membaca detail kegiatan.', gambar: 'upt-5-kegiatan-daftar' },
       { judul: 'Isi informasi kegiatan', isi: 'Pilih desa binaan, tanggal, dan jenis kegiatan. Petugas PIMPASA dipilih hanya dari petugas yang ditugaskan di desa tersebut. Isi jumlah peserta, dan petugas pengganti bila PIMPASA berhalangan.', gambar: 'upt-4-kegiatan-baru' },
-      { judul: 'Tulis hasil dan unggah dokumentasi', isi: 'Tulis uraian, hasil, dan tindak lanjut (minimal 10 karakter). Unggah maksimal 3 foto kegiatan dan satu laporan PDF bila ada, lalu tekan Simpan laporan.', gambar: 'upt-6-kegiatan-lampiran' }
+      { judul: 'Tulis hasil dan unggah dokumentasi', isi: 'Tulis uraian, hasil, dan tindak lanjut (minimal 10 karakter). Unggah maksimal 3 foto kegiatan dan satu laporan PDF bila ada, lalu tekan Simpan laporan.', gambar: 'upt-6-kegiatan-lampiran' },
+      { judul: 'Lihat detail kegiatan', isi: 'Setelah tersimpan, tekan Lihat di daftar untuk membuka detail: uraian, ringkasan, petugas, serta foto dan PDF dokumentasi (ketuk foto untuk memperbesar). Dari halaman ini Anda bisa memilih Ubah laporan, atau Hapus selama masih dalam batas waktu yang ditampilkan.', gambar: 'upt-7-kegiatan-detail' }
     ]
   },
   {

@@ -21,7 +21,7 @@ type OpsiKegiatanUpt = {
   penugasan: { pegawai_id: string; desa_id: string; tanggal_mulai: string; tanggal_selesai: string | null }[]
 }
 
-export type DetailKegiatanUpt = Pick<KegiatanUpt, 'id' | 'tanggal_kegiatan' | 'desa_id' | 'pegawai_id' | 'jenis_kegiatan_id' | 'jumlah_peserta' | 'uraian_hasil' | 'foto_paths' | 'pdf_path' | 'petugas_pengganti_nama'> & { foto_urls: string[]; pdf_url: string | null }
+export type DetailKegiatanUpt = Pick<KegiatanUpt, 'id' | 'tanggal_kegiatan' | 'desa_id' | 'pegawai_id' | 'jenis_kegiatan_id' | 'jumlah_peserta' | 'uraian_hasil' | 'foto_paths' | 'pdf_path' | 'petugas_pengganti_nama'> & { foto_urls: string[]; pdf_url: string | null; desa: string; pegawai: string; jenis: string; created_at: string; batas_menit_hapus: number }
 
 export function useKegiatanUpt() {
   const api = useApi()
