@@ -1,17 +1,9 @@
 <script setup lang="ts">
-import { PANDUAN_KANWIL, PANDUAN_MASYARAKAT, PANDUAN_UPT, PERANGKAT_PANDUAN } from '~~/shared/config/panduan'
+import { alamatGambarPanduan, PANDUAN_MASYARAKAT, PERANGKAT_PANDUAN } from '~~/shared/config/panduan'
 
 definePageMeta({ layout: 'publik' })
 useHead({ title: 'Panduan Penggunaan' })
 
-const BAGIAN = [
-  { kunci: 'masyarakat', label: 'Untuk masyarakat' },
-  { kunci: 'upt', label: 'Petugas UPT' },
-  { kunci: 'kanwil', label: 'Petugas Kanwil' }
-] as const
-type Bagian = typeof BAGIAN[number]['kunci']
-const bagian = ref<Bagian>('masyarakat')
-const daftar = computed(() => ({ masyarakat: PANDUAN_MASYARAKAT, upt: PANDUAN_UPT, kanwil: PANDUAN_KANWIL })[bagian.value])
 const perangkat = ref<'m' | 'd'>('m')
 </script>
 
@@ -26,14 +18,10 @@ const perangkat = ref<'m' | 'd'>('m')
     </section>
 
     <section class="mx-auto max-w-5xl px-5 py-12 sm:px-8 sm:py-16" aria-label="Isi panduan">
-      <div class="flex flex-wrap gap-3" role="tablist" aria-label="Pilih panduan">
-        <button v-for="b in BAGIAN" :key="b.kunci" type="button" role="tab" :aria-selected="bagian === b.kunci" class="min-h-11 rounded-full px-5 text-sm font-bold transition" :class="bagian === b.kunci ? 'bg-primary text-primary-foreground' : 'bg-muted text-primary hover:bg-secondary'" @click="bagian = b.kunci">{{ b.label }}</button>
-      </div>
-
-      <div class="inline-flex rounded-full bg-muted p-1 mt-6" role="group" aria-label="Pilih tampilan perangkat">
+      <div class="inline-flex rounded-full bg-muted p-1" role="group" aria-label="Pilih tampilan perangkat">
         <button v-for="p in PERANGKAT_PANDUAN" :key="p.kunci" type="button" :aria-pressed="perangkat === p.kunci" class="min-h-10 rounded-full px-4 text-sm font-bold transition" :class="perangkat === p.kunci ? 'bg-primary text-primary-foreground' : 'text-primary'" @click="perangkat = p.kunci">{{ p.label }}</button>
       </div>
-      <article v-for="topik in daftar" :id="topik.id" :key="topik.id" class="mt-12">
+      <article v-for="topik in PANDUAN_MASYARAKAT" :id="topik.id" :key="topik.id" class="mt-12">
         <h2 class="text-2xl font-black tracking-tight text-primary sm:text-3xl">{{ topik.judul }}</h2>
         <p class="mt-2 max-w-2xl leading-7 text-muted-foreground">{{ topik.ringkas }}</p>
         <ol class="mt-8 grid gap-10">
@@ -43,7 +31,7 @@ const perangkat = ref<'m' | 'd'>('m')
               <h3 class="mt-3 text-lg font-extrabold text-primary">{{ l.judul }}</h3>
               <p class="mt-2 leading-7 text-muted-foreground">{{ l.isi }}</p>
             </div>
-            <img v-if="l.gambar" :src="`/images/panduan/${perangkat}-${l.gambar}.webp`" :alt="`Contoh tampilan: ${l.judul}`" loading="lazy" class="w-full rounded-xl border border-border shadow-sm" :class="perangkat === 'm' ? 'max-w-[260px] justify-self-center lg:justify-self-start' : ''">
+            <img v-if="l.gambar" :src="alamatGambarPanduan(l.gambar, perangkat)" :alt="`Contoh tampilan: ${l.judul}`" loading="lazy" class="w-full rounded-xl border border-border shadow-sm" :class="perangkat === 'm' ? 'max-w-[260px] justify-self-center lg:justify-self-start' : ''">
           </li>
         </ol>
       </article>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronsUpDown, KeyRound, LogOut, Moon, Sun } from '@lucide/vue'
+import { BookOpen, ChevronsUpDown, KeyRound, LogOut, Moon, Sun } from '@lucide/vue'
 import { Avatar, AvatarFallback } from '~/components/ui/avatar'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '~/components/ui/dropdown-menu'
 import { SidebarMenuButton } from '~/components/ui/sidebar'
@@ -41,6 +41,7 @@ const labelPeran = computed(() => PERAN_PENGGUNA.find(item => item.value === pro
       <DropdownMenuGroup>
         <DropdownMenuItem v-if="profil?.peran === 'admin'" @select="bukaGantiPassword"><KeyRound />{{ TEKS_UMUM.gantiPassword }}</DropdownMenuItem>
         <DropdownMenuItem @select="gantiTema"><Sun v-if="gelap" /><Moon v-else />{{ gelap ? 'Mode terang' : 'Mode gelap' }}</DropdownMenuItem>
+              <DropdownMenuItem @select="navigateTo('/panduan-petugas')"><BookOpen />Panduan penggunaan</DropdownMenuItem>
       </DropdownMenuGroup>
       <DropdownMenuSeparator />
       <DropdownMenuItem class="text-destructive focus:bg-bahaya-muda focus:text-destructive" @select="$emit('keluar')"><LogOut class="text-destructive" />{{ TEKS_UMUM.keluar }}</DropdownMenuItem>

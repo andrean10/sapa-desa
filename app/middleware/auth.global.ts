@@ -2,7 +2,7 @@ import { toast } from 'vue-sonner'
 import { RUTE_KHUSUS_ADMIN } from '~~/shared/config/app'
 import { TEKS_UMUM } from '~~/shared/config/teks'
 
-const RUTE_TERLINDUNGI = ['/upt', '/kanwil', '/admin']
+const RUTE_TERLINDUNGI = ['/upt', '/kanwil', '/admin', '/panduan-petugas']
 
 function peranDiizinkan(jalur: string, peran: 'admin' | 'kanwil' | 'upt'): boolean {
   if (peran === 'admin') return true

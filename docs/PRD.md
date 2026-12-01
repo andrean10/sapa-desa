@@ -623,7 +623,13 @@ Tabel log (`log_aktivitas`): Waktu · Akun · Peran · Petugas atas nama · Aksi
 
 **Kanwil dan UPT tidak punya fitur ganti password**: mereka meminta admin (reset password di Kelola akun) secara manual. Menu "Ganti password" tidak tampil untuk mereka, Profil Kantor UPT hanya memuat catatan "Untuk mengganti password, hubungi admin.", dan server menolak permintaan ganti password dari selain admin (403). Untuk **admin**, ini berupa **dialog** dari menu pengguna sehingga admin tetap di halaman yang sedang dibuka. Kolom: Password saat ini, Password baru, Ulangi password baru. Aturan: minimal 8 karakter, berbeda dari password saat ini, tidak sama dengan username. Server memverifikasi password saat ini sebelum mengganti (KONTRAK_API 3a). Berhasil: toast "Password diganti."; sesi di perangkat ini tetap berlaku, sedangkan **perangkat lain otomatis keluar** (sesi dicabut di server; berlaku penuh saat token akses perangkat itu habis, sekitar 1 jam). Tidak ada dialog konfirmasi tambahan: pengguna sudah memasukkan password saat ini dan mengetik password baru dua kali. **Reset password oleh admin** mencabut semua sesi akun itu (semua perangkat) dan dialog konfirmasinya menyebutkan hal tersebut. Himbauan awal "ganti password awal" disampaikan langsung oleh Kanwil kepada UPT; **pemaksaan ganti password di login pertama [DITUNDA]** karena membutuhkan kolom penanda di database.
 
-### 10.2 Halaman galat
+### 10.2 Panduan penggunaan
+
+- `/panduan` (publik, layout HyperUI): **hanya panduan masyarakat** (kirim aduan, cek aduan, informasi). Tombol Tampilan HP / Tampilan Komputer mengganti gambar contoh. Panduan petugas tidak boleh tampil di sini.
+- `/panduan-petugas` (dashboard, wajib login): dibuka dari menu profil di header ("Panduan penggunaan", di bawah mode gelap/terang). UPT hanya melihat panduan UPT, Kanwil hanya panduan Kanwil, admin melihat keduanya (tab). Isi per peran dipisah menjadi "Membuat laporan kegiatan PIMPASA" lalu "Merespons aduan masyarakat" (UPT), serta "Memantau laporan kegiatan PIMPASA" lalu "Memantau aduan masyarakat" (Kanwil).
+- Gambar petugas tidak di `public/`: disimpan di `server/assets/panduan` dan dilayani `/api/panduan/gambar/{d|m}-{nama}` setelah memeriksa peran (UPT tidak bisa membuka gambar Kanwil, termasuk Peringkat). Konten teks di `shared/config/panduan.ts`.
+
+### 10.3 Halaman galat
 
 - `/404`: "Halaman tidak ditemukan." dengan tombol ke beranda sesuai peran (atau `/` untuk publik).
 - `/403`: "Anda tidak memiliki akses ke halaman ini."

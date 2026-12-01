@@ -6,6 +6,11 @@ export type LangkahPanduan = {
   gambar?: string
 }
 
+/** Gambar masyarakat bersifat publik; gambar petugas dilayani endpoint server yang memeriksa peran. */
+export function alamatGambarPanduan(gambar: string, perangkat: 'm' | 'd', petugas = false): string {
+  return petugas ? `/api/panduan/gambar/${perangkat}-${gambar}` : `/images/panduan/${perangkat}-${gambar}.webp`
+}
+
 export const PERANGKAT_PANDUAN = [
   { kunci: 'm', label: 'Tampilan HP' },
   { kunci: 'd', label: 'Tampilan Komputer' }
