@@ -54,10 +54,10 @@ const bukaDetail = (id: string) => navigateTo(`/kanwil/laporan/${id}`)
       <template #toolbar>
         <DashboardBilahFilterLaporan v-model:filter="filter" :kantor-id="kantorId" :aktif="adaFilter" :terlambat-nonaktif="terlambatNonaktif" @reset="resetFilter">
           <template #awal>
-            <div class="relative">
+            <div class="relative min-w-40 grow basis-44 [&_[data-slot=native-select-wrapper]]:w-full">
               <Building2 class="pointer-events-none absolute top-1/2 left-2.5 z-10 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
               <label for="filter-upt" class="sr-only">UPT</label>
-              <NativeSelect id="filter-upt" v-model="kantorId" class="h-9 w-48 bg-card pl-8" :class="kantorId ? 'border-primary/50 text-primary' : ''">
+              <NativeSelect id="filter-upt" v-model="kantorId" class="h-9 bg-card pl-8" :class="kantorId ? 'border-primary/50 text-primary' : ''">
                 <NativeSelectOption value="">Semua UPT</NativeSelectOption>
                 <NativeSelectOption v-for="item in data.kantor" :key="item.id" :value="item.id">{{ item.nama_singkat }}</NativeSelectOption>
               </NativeSelect>

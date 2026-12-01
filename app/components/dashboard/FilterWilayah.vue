@@ -39,20 +39,20 @@ function pilihKecamatan() { desaId.value = '' }
 </script>
 
 <template>
-  <div class="flex flex-wrap items-center gap-2">
+  <div class="contents">
     <label for="filter-kabupaten" class="sr-only">Kabupaten/Kota</label>
-    <NativeSelect id="filter-kabupaten" v-model="kabupatenId" class="h-9 w-44 bg-card" :class="kabupatenId ? 'border-primary/50 text-primary' : ''" @change="pilihKabupaten">
-      <NativeSelectOption value="">Semua kab./kota</NativeSelectOption>
+    <NativeSelect id="filter-kabupaten" v-model="kabupatenId" class="h-9 bg-card" :class="kabupatenId ? 'border-primary/50 text-primary' : ''" @change="pilihKabupaten">
+      <NativeSelectOption value="">Kab./Kota</NativeSelectOption>
       <NativeSelectOption v-for="item in kabupaten" :key="item.id" :value="item.id">{{ labelKabupaten(item) }}</NativeSelectOption>
     </NativeSelect>
     <label for="filter-kecamatan" class="sr-only">Kecamatan</label>
-    <NativeSelect id="filter-kecamatan" v-model="kecamatanId" class="h-9 w-48 bg-card" :disabled="!kabupatenId" :class="kecamatanId ? 'border-primary/50 text-primary' : ''" @change="pilihKecamatan">
-      <NativeSelectOption value="">Semua kecamatan</NativeSelectOption>
+    <NativeSelect id="filter-kecamatan" v-model="kecamatanId" class="h-9 bg-card" :disabled="!kabupatenId" :class="kecamatanId ? 'border-primary/50 text-primary' : ''" @change="pilihKecamatan">
+      <NativeSelectOption value="">Kecamatan</NativeSelectOption>
       <NativeSelectOption v-for="item in kecamatan" :key="item.id" :value="item.id">{{ item.nama }}</NativeSelectOption>
     </NativeSelect>
     <label for="filter-desa-laporan" class="sr-only">Desa/Kelurahan</label>
-    <NativeSelect id="filter-desa-laporan" v-model="desaId" class="h-9 w-40 bg-card" :disabled="!kecamatanId" :class="desaId ? 'border-primary/50 text-primary' : ''">
-      <NativeSelectOption value="">Semua desa</NativeSelectOption>
+    <NativeSelect id="filter-desa-laporan" v-model="desaId" class="h-9 bg-card" :disabled="!kecamatanId" :class="desaId ? 'border-primary/50 text-primary' : ''">
+      <NativeSelectOption value="">Desa/Kelurahan</NativeSelectOption>
       <NativeSelectOption v-for="item in desa" :key="item.id" :value="item.id">{{ item.nama }}</NativeSelectOption>
     </NativeSelect>
   </div>
