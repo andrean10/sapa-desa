@@ -629,7 +629,11 @@ Tabel log (`log_aktivitas`): Waktu · Akun · Peran · Petugas atas nama · Aksi
 - `/panduan-petugas` (dashboard, wajib login): dibuka dari menu profil di header ("Panduan penggunaan", di bawah mode gelap/terang). UPT hanya melihat panduan UPT, Kanwil hanya panduan Kanwil, admin melihat keduanya (tab). Isi per peran dipisah menjadi "Membuat laporan kegiatan PIMPASA" lalu "Merespons aduan masyarakat" (UPT), serta "Memantau laporan kegiatan PIMPASA" lalu "Memantau aduan masyarakat" (Kanwil).
 - Gambar petugas tidak di `public/`: disimpan di `server/assets/panduan` dan dilayani `/api/panduan/gambar/{d|m}-{nama}` setelah memeriksa peran (UPT tidak bisa membuka gambar Kanwil, termasuk Peringkat). Konten teks di `shared/config/panduan.ts`.
 
-### 10.3 Halaman galat
+### 10.3 Pratinjau gambar (seragam)
+
+Semua gambar isi (foto aduan, foto kegiatan, foto yang baru dipilih di form, tangkapan layar panduan) memakai komponen `GaleriFoto`: kisi maksimal 3 kolom dengan sudut membulat, klik membuka dialog di halaman yang sama (tidak pernah tab baru). Satu foto: hanya gambar; lebih dari satu: carousel (geser, panah, keyboard) dengan penghitung "n / total". Di form kegiatan UPT, foto tersimpan dan foto baru satu kisi (lencana "Tersimpan"/"Baru", tombol hapus di sudut), dan kotak PDF berada di bawah foto selebar penuh. Logo dan foto hiasan tidak memakai pratinjau.
+
+### 10.4 Halaman galat
 
 - `/404`: "Halaman tidak ditemukan." dengan tombol ke beranda sesuai peran (atau `/` untuk publik).
 - `/403`: "Anda tidak memiliki akses ke halaman ini."

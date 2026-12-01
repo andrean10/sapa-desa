@@ -2,7 +2,6 @@
 import { Copy, ExternalLink, FileText, ImageIcon, Link2, MapPin, ShieldAlert, UserRound } from '@lucide/vue'
 import { toast } from 'vue-sonner'
 import { Button } from '~/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '~/components/ui/dialog'
 import type { Enums } from '~~/shared/types/database.types'
 import { formatTanggalWaktuWib } from '~~/shared/utils/waktu'
 
@@ -24,7 +23,6 @@ export type IsiLaporanData = {
   laporan_sebelumnya: { id: string; kode_pelacakan: string } | null
 }
 const properti = defineProps<{ data: IsiLaporanData; basisTautan: string; tampilkanDibaca?: boolean; dibacaPada?: string | null }>()
-const fotoTerbuka = ref(false)
 const lokasi = computed(() => [properti.data.lokasi.desa, properti.data.lokasi.kecamatan, properti.data.lokasi.kabupaten].filter(Boolean).join(', ') || 'Lokasi tidak tersedia')
 
 async function salinKode() {
@@ -72,15 +70,7 @@ async function salinKode() {
 
       <section v-if="data.foto_url">
         <h2 class="flex items-center gap-2 text-sm font-semibold"><ImageIcon class="size-4 text-muted-foreground" aria-hidden="true" />Foto pendukung</h2>
-        <button type="button" class="mt-2 block overflow-hidden rounded-lg border transition hover:ring-3 hover:ring-ring/30 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none" aria-label="Perbesar foto pendukung" @click="fotoTerbuka = true">
-          <img :src="data.foto_url" alt="Foto pendukung laporan" class="max-h-56 object-cover" loading="lazy">
-        </button>
-        <Dialog v-model:open="fotoTerbuka">
-          <DialogContent class="sm:max-w-4xl">
-            <DialogHeader><DialogTitle>Foto pendukung</DialogTitle><DialogDescription>{{ data.kode_pelacakan }}</DialogDescription></DialogHeader>
-            <img :src="data.foto_url" alt="Foto pendukung laporan" class="max-h-[75svh] w-full rounded-lg object-contain">
-          </DialogContent>
-        </Dialog>
+        <GaleriFoto class="mt-2" :fotos="[data.foto_url]" label="Foto pendukung laporan" :kolom="3" />
       </section>
 
       <section v-if="data.laporan_sebelumnya_id" class="flex flex-wrap items-center gap-2 rounded-lg border border-dashed p-4 text-sm">

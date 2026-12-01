@@ -75,6 +75,13 @@ const pesertaValid = () => Number.isInteger(isian.jumlah_peserta) && (isian.juml
 const galatPdf = ref("");
 const infoKompres = ref("");
 const pratinjauPdf = ref("");
+// Foto tersimpan lalu foto baru dalam satu kisi pratinjau; indeks kisi dipetakan kembali ke daftar asalnya.
+const daftarFoto = computed(() => [...fotoTersimpan.value.map(item => item.url), ...fotoBaru.value.map(item => item.pratinjau)]);
+const lencanaFoto = computed(() => [...fotoTersimpan.value.map(() => "Tersimpan"), ...fotoBaru.value.map(() => "Baru")]);
+function hapusFotoKe(indeks: number) {
+  if (indeks < fotoTersimpan.value.length) hapusFotoTersimpan(indeks);
+  else hapusFotoBaru(indeks - fotoTersimpan.value.length);
+}
 
 const modeUbah = computed(() => Boolean(props.id));
 // Petugas hanya boleh PIMPASA yang ditugaskan di desa itu pada tanggal kegiatan (SK Kanwil bersifat tetap).
@@ -512,7 +519,7 @@ async function simpan() {
               >(opsional)</span
             ></FieldLegend
           >
-          <div class="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <div class="grid gap-4">
             <Field class="min-w-0">
               <FieldLabel for="kegiatan-foto"
                 ><ImagePlus class="size-4 text-primary" />Foto
@@ -554,61 +561,14 @@ async function simpan() {
                   v-if="progresFoto !== null"
                   :model-value="progresFoto"
                 />
-                <ul v-if="jumlahFoto" class="grid min-w-0 gap-2">
-                  <li
-                    v-for="(item, indeks) in fotoTersimpan"
-                    :key="item.path"
-                    class="flex min-w-0 items-center gap-3"
-                  >
-                    <a
-                      :href="item.url"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="shrink-0"
-                      ><img
-                        :src="item.url"
-                        class="size-16 rounded-md border object-cover"
-                        :alt="`Foto tersimpan ${indeks + 1}`"
-                    /></a>
-                    <div class="min-w-0 flex-1 text-sm">
-                      <p class="truncate font-medium">Foto tersimpan {{ indeks + 1 }}</p>
-                      <p class="text-muted-foreground">Sudah ada di laporan</p>
-                    </div>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      :aria-label="`Hapus foto tersimpan ${indeks + 1}`"
-                      @click="hapusFotoTersimpan(indeks)"
-                      ><X class="size-4"
-                    /></Button>
-                  </li>
-                  <li
-                    v-for="(item, indeks) in fotoBaru"
-                    :key="item.pratinjau"
-                    class="flex min-w-0 items-center gap-3"
-                  >
-                    <img
-                      :src="item.pratinjau"
-                      class="size-16 shrink-0 rounded-md border object-cover"
-                      :alt="`Pratinjau foto baru ${indeks + 1}`"
-                    />
-                    <div class="min-w-0 flex-1 text-sm">
-                      <p class="truncate font-medium">{{ item.file.name }}</p>
-                      <p class="text-muted-foreground">
-                        {{ ukuranFile(item.file.size) }}
-                      </p>
-                    </div>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      :aria-label="`Hapus foto baru ${indeks + 1}`"
-                      @click="hapusFotoBaru(indeks)"
-                      ><X class="size-4"
-                    /></Button>
-                  </li>
-                </ul>
+                <GaleriFoto
+                  v-if="jumlahFoto"
+                  :fotos="daftarFoto"
+                  :lencana="lencanaFoto"
+                  label="Foto kegiatan"
+                  bisa-hapus
+                  @hapus="hapusFotoKe"
+                />
               </div>
             </Field>
             <Field class="min-w-0">
@@ -658,13 +618,13 @@ async function simpan() {
                 <iframe
                   v-if="pdf && pratinjauPdf"
                   :src="pratinjauPdf"
-                  class="h-72 w-full max-w-full rounded-md border bg-background"
+                  class="h-96 w-full max-w-full rounded-md border bg-background"
                   title="Pratinjau laporan PDF"
                 />
                 <template v-else-if="lampiranTersimpan.pdf_url">
                   <iframe
                     :src="lampiranTersimpan.pdf_url"
-                    class="h-72 w-full max-w-full rounded-md border bg-background"
+                    class="h-96 w-full max-w-full rounded-md border bg-background"
                     title="Pratinjau laporan PDF tersimpan"
                   />
                   <a
