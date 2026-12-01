@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { randomUUID } from 'node:crypto'
+import { urutkanHasilNama } from '../../shared/utils/urutan'
 import type { Database, Enums, TablesInsert } from '../../shared/types/database.types'
 
 export async function ambilDashboardUpt(client: SupabaseClient<Database>, mulai?: string, selesai?: string, kantorId?: string) {
@@ -214,7 +215,7 @@ export async function opsiKegiatanUpt(client: SupabaseClient<Database>, kantorId
   const [desa, pegawai, jenis, penugasan] = await Promise.all([
     client.rpc('dashboard_upt_desa_binaan'),
     client.from('pegawai').select('id, nama').eq('aktif', true).order('nama'),
-    client.from('jenis_kegiatan').select('id, nama').eq('aktif', true).order('nama'),
+    client.from('jenis_kegiatan').select('id, nama').eq('aktif', true).order('nama').then(urutkanHasilNama),
     client.from('desa_binaan_pegawai').select('pegawai_id, desa_id, tanggal_mulai, tanggal_selesai').eq('kantor_id', kantorId)
   ])
   return { desa, pegawai, jenis, penugasan }

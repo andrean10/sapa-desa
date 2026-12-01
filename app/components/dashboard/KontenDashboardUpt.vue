@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { CircleCheckBig, ClipboardList, Hourglass, Inbox, MapPinned, Plus, TriangleAlert } from '@lucide/vue'
+import { lainnyaTerakhir } from '~~/shared/utils/urutan'
 import { Button } from '~/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '~/components/ui/table'
 import { Skeleton } from '~/components/ui/skeleton'
@@ -162,7 +163,7 @@ const jumlahDesaPerluDikunjungi = computed(() => desaUrut.value.filter(item => !
             <DashboardGrafikKomposisi :wna="tren?.proporsi?.wna ?? 0" :wni="tren?.proporsi?.wni ?? 0" />
           </DashboardKartuBagian>
           <DashboardKartuBagian judul="Kegiatan per jenis" deskripsi="Semua jenis kegiatan aktif dalam periode.">
-            <DashboardBatangMendatar v-if="tren?.kegiatan_per_jenis?.length" :items="tren.kegiatan_per_jenis.map(item => ({ label: item.jenis, nilai: item.jumlah }))" />
+            <DashboardBatangMendatar v-if="tren?.kegiatan_per_jenis?.length" :items="lainnyaTerakhir(tren.kegiatan_per_jenis, item => item.jenis).map(item => ({ label: item.jenis, nilai: item.jumlah }))" />
             <DashboardStateKosong v-else judul="Belum ada data kegiatan." ringkas />
           </DashboardKartuBagian>
           <DashboardKartuBagian class="lg:col-span-2" judul="Desa non-DBI yang paling sering dilaporkan" deskripsi="Dapat diusulkan ke Kanwil sebagai Desa Binaan Imigrasi baru." rapat>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { CalendarDays, ClipboardList, Eye, FileSearch, FileText, Image, MapPinned, Paperclip, Pencil, Plus, RotateCw, Trash2, Users, X } from '@lucide/vue'
+import { urutkanNamaLainnyaTerakhir } from '~~/shared/utils/urutan'
 import { toast } from 'vue-sonner'
 import { formatTanggalWib, tanggalHariIniWib } from '~~/shared/utils/waktu'
 import KegiatanForm from '~/components/upt/KegiatanForm.vue'
@@ -41,7 +42,7 @@ watch(formTerbuka, (terbuka) => {
 
 const kegiatan = computed(() => data.value?.data ?? [])
 const desaPilihan = computed(() => [...new Map(kegiatan.value.map(item => [item.desa_id, item.desa])).entries()])
-const jenisPilihan = computed(() => [...new Map(kegiatan.value.map(item => [item.jenis_kegiatan_id, item.jenis])).entries()])
+const jenisPilihan = computed(() => urutkanNamaLainnyaTerakhir([...new Map(kegiatan.value.map(item => [item.jenis_kegiatan_id, item.jenis])).entries()], ([, nama]) => nama))
 const pegawaiPilihan = computed(() => [...new Map(kegiatan.value.map(item => [item.pegawai_id, item.pegawai])).entries()])
 const terlihat = computed(() => kegiatan.value.filter(item =>
   (!bulan.value || item.tanggal_kegiatan.startsWith(bulan.value)) &&

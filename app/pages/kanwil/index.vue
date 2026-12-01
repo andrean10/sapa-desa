@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronRight, CircleCheckBig, ClipboardList, FileInput, Hourglass, Inbox, MapPinned, TriangleAlert, UserRoundCog, CircleX } from '@lucide/vue'
+import { lainnyaTerakhir } from '~~/shared/utils/urutan'
 import type { BarisUptKanwil, TrenKanwil } from '~/composables/useKanwil'
 import { Button } from '~/components/ui/button'
 import { Skeleton } from '~/components/ui/skeleton'
@@ -158,7 +159,7 @@ const terlambatDari = (item: { hari_kerja_berjalan: number | null; batas_hari: n
           <DashboardGrafikBulanan :data="tren?.kegiatan_per_bulan ?? []" :seri="[{ key: 'total', label: 'Kegiatan', warna: 'var(--chart-2)' }]" label="Kegiatan per bulan" />
         </DashboardKartuBagian>
         <DashboardKartuBagian judul="Kegiatan per jenis" deskripsi="Dalam periode terpilih.">
-          <DashboardBatangMendatar v-if="tren?.kegiatan_per_jenis?.length" :items="tren.kegiatan_per_jenis.map(item => ({ label: item.jenis, nilai: item.jumlah }))" />
+          <DashboardBatangMendatar v-if="tren?.kegiatan_per_jenis?.length" :items="lainnyaTerakhir(tren.kegiatan_per_jenis, item => item.jenis).map(item => ({ label: item.jenis, nilai: item.jumlah }))" />
           <DashboardStateKosong v-else judul="Belum ada data kegiatan." ringkas />
         </DashboardKartuBagian>
       </section>

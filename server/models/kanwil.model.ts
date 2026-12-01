@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database, TablesInsert } from '../../shared/types/database.types'
+import { urutkanHasilNama } from '../../shared/utils/urutan'
 
 export async function ambilDashboardKanwil(client: SupabaseClient<Database>, mulai?: string, selesai?: string) {
   const parameter = { ...(mulai && { p_mulai: mulai }), ...(selesai && { p_selesai: selesai }) }
@@ -124,7 +125,7 @@ export async function pilihanFilterKegiatanKanwil(client: SupabaseClient<Databas
   const [desa, pegawai, jenis] = await Promise.all([
     client.from('desa_kelurahan').select('id, nama').order('nama'),
     client.from('pegawai').select('id, nama').order('nama'),
-    client.from('jenis_kegiatan').select('id, nama').order('nama')
+    client.from('jenis_kegiatan').select('id, nama').order('nama').then(urutkanHasilNama)
   ])
   return { desa, pegawai, jenis }
 }
@@ -263,7 +264,7 @@ export async function ubahUrutanFaqKanwil(client: SupabaseClient<Database>, id: 
 export async function daftarPengaturanKanwil(client: SupabaseClient<Database>) {
   const [pengaturan, jenis] = await Promise.all([
     client.from('pengaturan').select('kunci, nilai, keterangan').in('kunci', ['batas_hari_tanggap', 'batas_menit_hapus_laporan', 'toleransi_batas_meter']).order('kunci'),
-    client.from('jenis_kegiatan').select('id, nama, aktif').order('nama')
+    client.from('jenis_kegiatan').select('id, nama, aktif').order('nama').then(urutkanHasilNama)
   ])
   return { pengaturan, jenis }
 }
