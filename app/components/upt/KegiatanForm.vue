@@ -320,7 +320,7 @@ async function simpan() {
         <FieldSet>
           <FieldLegend>Informasi kegiatan</FieldLegend>
           <FieldDescription
-            >Kantor:
+            >UPT:
             <span class="font-medium text-foreground">{{
               profilKantor?.kantor?.nama ?? "Memuat…"
             }}</span></FieldDescription
