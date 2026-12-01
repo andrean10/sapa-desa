@@ -44,41 +44,43 @@ export const PANDUAN_MASYARAKAT: { id: string, judul: string, ringkas: string, l
   }
 ]
 
-export const PANDUAN_PETUGAS: { peran: string, judul: string, poin: string[] }[] = [
+export const PANDUAN_PETUGAS: { id: string, judul: string, ringkas: string, langkah: LangkahPanduan[] }[] = [
   {
-    peran: 'Semua petugas',
-    judul: 'Masuk dan keluar',
-    poin: [
-      'Buka halaman Login, isi username (tanpa email) dan password dari admin, lalu tekan Login.',
-      'Tidak ada fitur lupa atau ganti password mandiri bagi UPT dan Kanwil. Hubungi admin untuk mengganti password.',
-      'Gunakan menu akun di pojok untuk berganti tema terang/gelap dan keluar.'
+    id: 'login',
+    judul: 'Masuk ke akun petugas',
+    ringkas: 'Berlaku untuk UPT, Kanwil, dan admin. Akun dibuat oleh admin.',
+    langkah: [
+      { judul: 'Isi username dan kata sandi', isi: 'Buka halaman Login, isi username (tanpa email) dan kata sandi dari admin, lalu tekan Masuk. Akun UPT dipakai bersama satu kantor, jadi tidak ada pemilihan petugas saat masuk. Tidak ada fitur lupa atau ganti kata sandi mandiri; hubungi admin bila perlu mengganti.', gambar: 'login' }
     ]
   },
   {
-    peran: 'UPT',
-    judul: 'Menangani aduan dan kegiatan PIMPASA',
-    poin: [
-      'Dashboard menampilkan ringkasan aduan kantor Anda. Buka Laporan untuk melihat daftar, lalu pilih satu aduan untuk melihat detailnya.',
-      'Ubah status aduan dan tulis keterangan. Keterangan dapat dilihat oleh pelapor, jadi gunakan bahasa yang sopan dan jelas. Perubahan tercatat sebagai Humas Imigrasi dengan nama kantor Anda.',
-      'Buat laporan kegiatan PIMPASA di Desa Binaan: pilih desa, pilih petugas dari PIMPASA yang ditugaskan di desa itu, isi kegiatan, lalu unggah foto atau PDF sesuai batas ukuran.',
-      'Kelola data pegawai dan profil kantor Anda dari menu yang tersedia.'
+    id: 'upt',
+    judul: 'Petugas UPT: menangani aduan dan kegiatan PIMPASA',
+    ringkas: 'Hanya menampilkan data kantor Anda sendiri.',
+    langkah: [
+      { judul: 'Lihat ringkasan di dashboard', isi: 'Dashboard menampilkan jumlah aduan yang menunggu, sedang ditangani, dan terlambat, serta kegiatan PIMPASA di desa binaan kantor Anda.', gambar: 'upt-1-dashboard' },
+      { judul: 'Buka daftar laporan', isi: 'Menu Laporan Masyarakat memuat semua aduan untuk wilayah kantor Anda. Gunakan filter status dan pencarian, lalu pilih satu aduan untuk melihat detailnya.', gambar: 'upt-2-laporan' },
+      { judul: 'Ubah status aduan', isi: 'Di halaman detail, pilih status berikutnya dan tulis keterangan bila perlu, lalu tekan Simpan status. Keterangan dapat dibaca pelapor, jadi gunakan bahasa yang sopan dan jangan menulis identitas orang asing. Perubahan tercatat otomatis sebagai Humas Imigrasi dengan nama kantor Anda.', gambar: 'upt-3-detail' },
+      { judul: 'Buat laporan kegiatan PIMPASA', isi: 'Di menu Laporan Kegiatan, tekan tombol tambah. Pilih desa binaan, tanggal, dan jenis kegiatan, lalu pilih petugas PIMPASA yang ditugaskan di desa itu. Lengkapi uraian, unggah foto atau PDF sesuai batas ukuran, lalu simpan.', gambar: 'upt-4-kegiatan-baru' }
     ]
   },
   {
-    peran: 'Kanwil',
-    judul: 'Memantau UPT',
-    poin: [
-      'Dashboard menampilkan kondisi saat ini dan data pada periode yang dipilih, termasuk peringkat UPT dan pantauan aduan yang terlambat.',
-      'Akun Kanwil bersifat memantau: dapat melihat seluruh aduan dan kegiatan tetapi tidak mengubah status aduan maupun data pengelolaan.'
+    id: 'kanwil',
+    judul: 'Kanwil: memantau UPT',
+    ringkas: 'Akun Kanwil bersifat memantau. Mengubah status aduan dan data pengelolaan dilakukan admin.',
+    langkah: [
+      { judul: 'Pantau ringkasan wilayah', isi: 'Dashboard menampilkan kondisi saat ini (belum ditanggapi, terlambat, sedang ditangani, PIMPASA aktif, desa binaan) dan angka pada periode yang dipilih. Pilih periode di kanan atas, dan klik baris UPT untuk membuka dashboard kantor tersebut.', gambar: 'kanwil-1-dashboard' },
+      { judul: 'Lihat peringkat UPT', isi: 'Menu Peringkat membandingkan kinerja antar-UPT. Peringkat hanya tampil untuk Kanwil dan admin.', gambar: 'kanwil-2-peringkat' },
+      { judul: 'Periksa pantauan aduan terlambat', isi: 'Menu Pantauan menampilkan aduan yang belum ditangani melewati batas waktu, beserta kantor yang bertanggung jawab.', gambar: 'kanwil-3-pantauan' }
     ]
   },
   {
-    peran: 'Admin',
-    judul: 'Pengelolaan sistem',
-    poin: [
-      'Mengelola desa binaan, penugasan PIMPASA, wilayah kerja UPT, FAQ, jenis kegiatan, dan pengaturan.',
-      'Membuat akun, mengganti password, dan menonaktifkan akun petugas.',
-      'Melihat log aktivitas dan status sistem. Saat validasi lokasi dimatikan, dashboard menampilkan banner merah.'
+    id: 'admin',
+    judul: 'Admin: pengelolaan sistem',
+    ringkas: 'Admin memiliki semua hak Kanwil ditambah pengelolaan data dan akun.',
+    langkah: [
+      { judul: 'Kelola akun petugas', isi: 'Di menu Akun, admin membuat akun baru, mengganti kata sandi, dan menonaktifkan akun petugas yang tidak lagi bertugas.', gambar: 'admin-1-akun' },
+      { judul: 'Kelola desa binaan', isi: 'Menu Desa Binaan mengatur desa yang ditetapkan sebagai desa binaan imigrasi. Admin juga mengatur penugasan PIMPASA, wilayah kerja UPT, FAQ, jenis kegiatan, dan pengaturan, serta dapat melihat log aktivitas dan status sistem.', gambar: 'admin-2-desa-binaan' }
     ]
   }
 ]

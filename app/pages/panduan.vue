@@ -4,9 +4,9 @@ import { PANDUAN_MASYARAKAT, PANDUAN_PETUGAS, PERANGKAT_PANDUAN } from '~~/share
 definePageMeta({ layout: 'publik' })
 useHead({ title: 'Panduan Penggunaan' })
 
-// Panduan petugas belum difinalkan; disembunyikan dulu.
-const TAMPILKAN_PETUGAS = false
+const TAMPILKAN_PETUGAS = true
 const bagian = ref<'masyarakat' | 'petugas'>('masyarakat')
+const daftar = computed(() => (bagian.value === 'masyarakat' ? PANDUAN_MASYARAKAT : PANDUAN_PETUGAS))
 const perangkat = ref<'m' | 'd'>('m')
 </script>
 
@@ -25,37 +25,25 @@ const perangkat = ref<'m' | 'd'>('m')
         <button v-for="b in [{ k: 'masyarakat', l: 'Untuk masyarakat' }, { k: 'petugas', l: 'Untuk petugas' }]" :key="b.k" type="button" role="tab" :aria-selected="bagian === b.k" class="min-h-11 rounded-full px-5 text-sm font-bold transition" :class="bagian === b.k ? 'bg-primary text-primary-foreground' : 'bg-muted text-primary hover:bg-secondary'" @click="bagian = b.k as typeof bagian">{{ b.l }}</button>
       </div>
 
-      <template v-if="bagian === 'masyarakat'">
-        <div class="mt-6 inline-flex rounded-full bg-muted p-1" role="group" aria-label="Pilih tampilan perangkat">
-          <button v-for="p in PERANGKAT_PANDUAN" :key="p.kunci" type="button" :aria-pressed="perangkat === p.kunci" class="min-h-10 rounded-full px-4 text-sm font-bold transition" :class="perangkat === p.kunci ? 'bg-primary text-primary-foreground' : 'text-primary'" @click="perangkat = p.kunci">{{ p.label }}</button>
-        </div>
+      <div class="inline-flex rounded-full bg-muted p-1 mt-6" role="group" aria-label="Pilih tampilan perangkat">
+        <button v-for="p in PERANGKAT_PANDUAN" :key="p.kunci" type="button" :aria-pressed="perangkat === p.kunci" class="min-h-10 rounded-full px-4 text-sm font-bold transition" :class="perangkat === p.kunci ? 'bg-primary text-primary-foreground' : 'text-primary'" @click="perangkat = p.kunci">{{ p.label }}</button>
+      </div>
+      <p v-if="bagian === 'petugas'" class="mt-6 max-w-2xl leading-7 text-muted-foreground">Akun petugas dibuat oleh admin. Gunakan <NuxtLink to="/masuk" class="font-bold text-primary underline">halaman Login</NuxtLink> untuk masuk. Gambar memakai data contoh.</p>
 
-        <article v-for="topik in PANDUAN_MASYARAKAT" :id="topik.id" :key="topik.id" class="mt-12">
-          <h2 class="text-2xl font-black tracking-tight text-primary sm:text-3xl">{{ topik.judul }}</h2>
-          <p class="mt-2 max-w-2xl leading-7 text-muted-foreground">{{ topik.ringkas }}</p>
-          <ol class="mt-8 grid gap-10">
-            <li v-for="(l, i) in topik.langkah" :key="l.judul" class="grid gap-5 lg:grid-cols-[1fr_1.1fr] lg:items-start">
-              <div>
-                <span class="grid size-9 place-items-center rounded-full bg-accent text-sm font-black text-primary">{{ i + 1 }}</span>
-                <h3 class="mt-3 text-lg font-extrabold text-primary">{{ l.judul }}</h3>
-                <p class="mt-2 leading-7 text-muted-foreground">{{ l.isi }}</p>
-              </div>
-              <img v-if="l.gambar" :src="`/images/panduan/${perangkat}-${l.gambar}.webp`" :alt="`Contoh tampilan: ${l.judul}`" loading="lazy" class="w-full rounded-xl border border-border shadow-sm" :class="perangkat === 'm' ? 'max-w-[260px] justify-self-center lg:justify-self-start' : ''">
-            </li>
-          </ol>
-        </article>
-      </template>
-
-      <template v-else>
-        <p class="mt-6 max-w-2xl leading-7 text-muted-foreground">Akun petugas dibuat oleh admin. Gunakan <NuxtLink to="/login" class="font-bold text-primary underline">halaman Login</NuxtLink> untuk masuk.</p>
-        <article v-for="t in PANDUAN_PETUGAS" :key="t.judul" class="mt-10 rounded-xl bg-muted p-6 sm:p-8">
-          <p class="text-xs font-extrabold uppercase tracking-[.18em] text-muted-foreground">{{ t.peran }}</p>
-          <h2 class="mt-2 text-xl font-black text-primary sm:text-2xl">{{ t.judul }}</h2>
-          <ul class="mt-4 grid list-disc gap-3 pl-5 leading-7 text-foreground marker:text-accent">
-            <li v-for="p in t.poin" :key="p">{{ p }}</li>
-          </ul>
-        </article>
-      </template>
+      <article v-for="topik in daftar" :id="topik.id" :key="topik.id" class="mt-12">
+        <h2 class="text-2xl font-black tracking-tight text-primary sm:text-3xl">{{ topik.judul }}</h2>
+        <p class="mt-2 max-w-2xl leading-7 text-muted-foreground">{{ topik.ringkas }}</p>
+        <ol class="mt-8 grid gap-10">
+          <li v-for="(l, i) in topik.langkah" :key="l.judul" class="grid gap-5 lg:grid-cols-[1fr_1.1fr] lg:items-start">
+            <div>
+              <span class="grid size-9 place-items-center rounded-full bg-accent text-sm font-black text-primary">{{ i + 1 }}</span>
+              <h3 class="mt-3 text-lg font-extrabold text-primary">{{ l.judul }}</h3>
+              <p class="mt-2 leading-7 text-muted-foreground">{{ l.isi }}</p>
+            </div>
+            <img v-if="l.gambar" :src="`/images/panduan/${perangkat}-${l.gambar}.webp`" :alt="`Contoh tampilan: ${l.judul}`" loading="lazy" class="w-full rounded-xl border border-border shadow-sm" :class="perangkat === 'm' ? 'max-w-[260px] justify-self-center lg:justify-self-start' : ''">
+          </li>
+        </ol>
+      </article>
     </section>
   </div>
 </template>
