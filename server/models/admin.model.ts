@@ -68,3 +68,14 @@ export async function apakahAdminAktifTerakhir(service: SupabaseClient<Database>
   if (error) return true
   return (count ?? 0) === 0
 }
+
+type HasilHapusLaporan = { kode_pelacakan: string; foto_path: string | null }
+
+/**
+ * Hapus aduan lewat fungsi database `hapus_laporan` (khusus admin, SECURITY DEFINER; lihat docs/database/KONTRAK_API.md).
+ * Fungsi baru ini belum ada di database.types.ts; setelah migrasi dijalankan dan tipe di-generate ulang, cast ini bisa dihapus.
+ */
+export async function hapusLaporanAdmin(client: SupabaseClient<Database>, laporanId: string) {
+  const panggil = client.rpc.bind(client) as unknown as (nama: string, args: Record<string, unknown>) => PromiseLike<{ data: HasilHapusLaporan | null; error: { message: string; code?: string } | null }>
+  return await panggil('hapus_laporan', { p_laporan_id: laporanId })
+}

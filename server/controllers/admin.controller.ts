@@ -5,7 +5,8 @@ import { profilSesi } from './auth.controller'
 import { buatClientServiceRole, buatClientSesiUser } from '../utils/supabase'
 import { AKSI_LOG, TABEL_LOG } from '../../shared/config/teks'
 import { daftarLogAktivitas } from '../models/log.model'
-import { apakahAdminAktifTerakhir, buatAkunAdmin, cabutSemuaSesiAkun, linkImpersonasiAdmin, resetPasswordAkunAdmin, ubahAkunAktifAdmin } from '../models/admin.model'
+import { hapusFotoLaporan } from '../models/publik.model'
+import { hapusLaporanAdmin, apakahAdminAktifTerakhir, buatAkunAdmin, cabutSemuaSesiAkun, linkImpersonasiAdmin, resetPasswordAkunAdmin, ubahAkunAktifAdmin } from '../models/admin.model'
 
 async function pastikanAdmin(event: H3Event) {
   const profil = await profilSesi(event)
@@ -89,4 +90,23 @@ export async function daftarLog(event: H3Event) {
   const hasil = await daftarLogAktivitas(buatClientSesiUser(event), halaman, { akun, tabel, aksi, dari, sampai })
   if (hasil.error) throw createError({ statusCode: 503, statusMessage: 'Log aktivitas belum dapat dimuat.' })
   return { data: hasil.data ?? [], total: hasil.count ?? 0, halaman, kantor: hasil.kantor }
+}
+
+/** Hapus aduan masyarakat (khusus admin, untuk membersihkan data uji). Foto di storage ikut dihapus. */
+export async function hapusAduan(event: H3Event) {
+  await pastikanAdmin(event)
+  const id = getRouterParam(event, 'id')
+  if (!id || !z.string().uuid().safeParse(id).success) throw createError({ statusCode: 400, statusMessage: 'ID aduan tidak valid.' })
+  const { data, error } = await hapusLaporanAdmin(buatClientSesiUser(event), id)
+  if (error) {
+    const pesan = error.message
+    if (error.code === 'PGRST202' || /could not find the function/i.test(pesan)) throw createError({ statusCode: 501, statusMessage: 'Fitur hapus aduan belum aktif di database. Jalankan migrasi fungsi hapus_laporan terlebih dahulu.' })
+    if (/tidak ditemukan/i.test(pesan)) throw createError({ statusCode: 404, statusMessage: 'Aduan tidak ditemukan.' })
+    if (/dirujuk/i.test(pesan)) throw createError({ statusCode: 409, statusMessage: 'Aduan ini dirujuk sebagai laporan sebelumnya oleh aduan lain. Hapus aduan tindak lanjutnya terlebih dahulu.' })
+    if (/hanya admin/i.test(pesan)) throw createError({ statusCode: 403, statusMessage: 'Hanya admin yang dapat menghapus aduan.' })
+    throw createError({ statusCode: 503, statusMessage: 'Aduan belum dapat dihapus.' })
+  }
+  // Berkas foto dihapus belakangan; kegagalan di sini tidak membatalkan penghapusan data.
+  if (data?.foto_path) await hapusFotoLaporan(data.foto_path).catch(() => undefined)
+  return { berhasil: true, kode_pelacakan: data?.kode_pelacakan ?? null }
 }

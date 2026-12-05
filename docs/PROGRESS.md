@@ -18,6 +18,8 @@ Dokumen ini dirangkum dari pekerjaan sesudah catatan 17 November di bawah (yang 
 
 ### Masih terbuka (lihat juga AGENTS.md bagian 9a)
 
+- Hapus aduan oleh admin (kartu "Hapus aduan" di detail laporan) membutuhkan migrasi `07-hapus-laporan-admin.sql` di database; tanpa itu endpoint menjawab 501.
+
 - Policy RLS tabel pengelolaan masih mengizinkan Kanwil menulis lewat API Supabase langsung (menunggu keputusan pemilik project dan pimpinan).
 - Leaked password protection diaktifkan saat production.
 - Log aktivitas: belum ada retensi/pembersihan; uji halaman `/admin/log` dengan log asli di VPS (hanya diuji dengan data contoh).

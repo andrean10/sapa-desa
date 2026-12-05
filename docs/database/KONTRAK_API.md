@@ -294,6 +294,7 @@ Tipis; logika di controller, query di model (lihat AGENTS.md bagian 4).
 | `/api/kanwil/dashboard/*`, `/api/kanwil/peringkat/*` | GET | sesi-user | dashboard dan peringkat |
 | `/api/kanwil/dbi`, `/api/kanwil/penugasan`, `/api/kanwil/wilayah-kerja` | POST | sesi-user | `tetapkan_dbi`, `cabut_dbi`, penugasan, `ubah_wilayah_kerja` |
 | `/api/pengaturan`, `/api/faq`, `/api/jenis-kegiatan` | GET/PATCH/POST | sesi-user | pengaturan dan konten |
+| `/api/admin/laporan/[id]` | DELETE | sesi-user (admin) + service (hapus foto) | hapus aduan lewat `rpc('hapus_laporan', { p_laporan_id })`; mengembalikan `kode_pelacakan` dan `foto_path` (berkas di bucket `foto-laporan` dihapus server). **Butuh migrasi** `07-hapus-laporan-admin.sql`; tanpa itu endpoint menjawab 501 |
 | `/api/admin/log` | GET | sesi-user (admin) | daftar `log_aktivitas` (terbaru dulu, 20/halaman). Filter: `akun` (username), `tabel`, `aksi`, `dari`, `sampai` (WIB) |
 | `/api/admin/akun/*` | POST | service | tahap akhir: buat akun, reset password, impersonasi |
 

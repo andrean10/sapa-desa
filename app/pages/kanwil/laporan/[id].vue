@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { toast } from 'vue-sonner'
-import { Eye } from '@lucide/vue'
+import { Eye, Trash2 } from '@lucide/vue'
+import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '~/components/ui/alert-dialog'
+import { Button } from '~/components/ui/button'
+import { Input } from '~/components/ui/input'
 import { Skeleton } from '~/components/ui/skeleton'
 import type { Enums, Tables } from '~~/shared/types/database.types'
 
@@ -33,6 +36,25 @@ async function simpanStatus(status: Enums<'status_laporan'>, keterangan: string)
     if (pesan.value.includes('Muat ulang')) await refresh()
   } finally { sedangSimpan.value = false }
 }
+
+// Hapus aduan (khusus admin, untuk data uji): harus mengetik kode aduan agar tidak terhapus tidak sengaja.
+const dialogHapus = ref(false)
+const kodeKonfirmasi = ref('')
+const sedangHapus = ref(false)
+const bolehHapus = computed(() => Boolean(data.value) && kodeKonfirmasi.value.trim().toUpperCase() === data.value?.kode_pelacakan)
+watch(dialogHapus, (buka) => { if (buka) kodeKonfirmasi.value = '' })
+async function hapusAduan() {
+  if (!bolehHapus.value || sedangHapus.value) return
+  sedangHapus.value = true
+  try {
+    await api(`/api/admin/laporan/${route.params.id}`, { method: 'DELETE' })
+    toast.success('Aduan dihapus.')
+    dialogHapus.value = false
+    await navigateTo('/kanwil/laporan')
+  } catch (galat) {
+    toast.error(pesanGalat(galat, 'Aduan belum dapat dihapus.'))
+  } finally { sedangHapus.value = false }
+}
 </script>
 
 <template>
@@ -48,6 +70,27 @@ async function simpanStatus(status: Enums<'status_laporan'>, keterangan: string)
         <section class="rounded-xl border border-border/80 bg-card shadow-xs">
           <header class="border-b px-5 py-4"><h2 class="font-semibold">Riwayat status</h2><p class="text-sm text-muted-foreground">Keterangan juga tampil kepada pelapor.</p></header>
           <div class="p-5"><DashboardTimelineInternal :items="data.riwayat_status" /></div>
+        </section>
+        <section v-if="profil?.peran === 'admin'" class="rounded-xl border border-destructive/30 bg-card shadow-xs">
+          <h2 class="border-b border-destructive/20 px-5 py-4 font-semibold text-destructive">Hapus aduan</h2>
+          <div class="grid gap-3 p-5 text-sm">
+            <p class="text-muted-foreground">Khusus admin, untuk membersihkan data uji. Aduan beserta riwayat status dan fotonya dihapus permanen dan tidak dapat dikembalikan. Pelapor tidak lagi dapat melacak kodenya.</p>
+            <AlertDialog v-model:open="dialogHapus">
+              <AlertDialogTrigger as-child><Button variant="outline" class="w-fit border-destructive/40 text-destructive hover:bg-bahaya-muda hover:text-destructive"><Trash2 class="size-4" />Hapus aduan ini</Button></AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Hapus aduan {{ data.kode_pelacakan }}?</AlertDialogTitle>
+                  <AlertDialogDescription>Tindakan ini permanen. Ketik kode aduan <strong class="font-mono">{{ data.kode_pelacakan }}</strong> untuk melanjutkan.</AlertDialogDescription>
+                </AlertDialogHeader>
+                <label for="konfirmasi-kode" class="sr-only">Ketik kode aduan untuk konfirmasi</label>
+                <Input id="konfirmasi-kode" v-model="kodeKonfirmasi" class="font-mono uppercase" maxlength="6" autocomplete="off" placeholder="Kode aduan" @keydown.enter.prevent="hapusAduan" />
+                <AlertDialogFooter>
+                  <AlertDialogCancel :disabled="sedangHapus">Batal</AlertDialogCancel>
+                  <Button class="bg-destructive text-destructive-foreground hover:bg-destructive/90" :disabled="!bolehHapus || sedangHapus" @click="hapusAduan">{{ sedangHapus ? 'Menghapus…' : 'Hapus permanen' }}</Button>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </div>
         </section>
       </div>
     </div>

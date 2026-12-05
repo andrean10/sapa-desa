@@ -642,6 +642,10 @@ Catatan: trigger tidak mencatat tabel `laporan` (aduan masyarakat) dan `laporan_
 
 Bilah filter yang sama di `/upt/laporan` dan `/kanwil/laporan`: cari **kode aduan** (teks bebas hanya untuk kode), status (bisa lebih dari satu), jenis terlapor, **wilayah berjenjang** (Kab./Kota → Kecamatan → Desa), rentang tanggal masuk, "Terlambat saja", urutan, reset. Pencarian desa/kecamatan lewat teks **dihapus**. Pilihan wilayah dari `/api/wilayah/pilihan`: UPT hanya melihat wilayah kerja kantornya; Kanwil mengikuti UPT yang dipilih (semua bila "Semua UPT"). Memilih tingkat atas mengosongkan tingkat di bawahnya; ganti UPT mengosongkan wilayah. Penyaringan memakai awalan kode wilayah (`14.71.` untuk kabupaten, `14.71.01.` untuk kecamatan) pada `laporan.desa_kelurahan_id`, karena kode desa selalu berawalan kode kecamatan dan kabupatennya (diperiksa pada seluruh data). Tabel Kanwil menampilkan kolom Desa dan Kecamatan (kabupaten sebagai keterangan).
 
+### 10.2b Hapus aduan (khusus admin)
+
+Untuk membersihkan data uji. Di detail laporan (`/kanwil/laporan/[id]`) admin melihat kartu merah "Hapus aduan". Menekan tombol membuka dialog yang meminta admin **mengetik kode aduan**; tombol "Hapus permanen" baru aktif bila kode cocok. Aduan, riwayat status, penanda dibaca, dan foto dihapus permanen; pelapor tidak bisa lagi melacak kodenya. Aduan yang dirujuk aduan lain sebagai "laporan sebelumnya" ditolak dengan pesan jelas. Kanwil dan UPT tidak melihat kartu ini. Setiap penghapusan tercatat di log aktivitas (kode, kantor, status, tanggal kirim; tanpa data pelapor).
+
 ### 10.3 Pratinjau gambar (seragam)
 
 Semua gambar isi (foto aduan, foto kegiatan, foto yang baru dipilih di form, tangkapan layar panduan) memakai komponen `GaleriFoto`: kisi maksimal 3 kolom dengan sudut membulat, klik membuka dialog di halaman yang sama (tidak pernah tab baru). Satu foto: hanya gambar; lebih dari satu: carousel (geser, panah, keyboard) dengan penghitung "n / total". Di form kegiatan UPT, foto tersimpan dan foto baru satu kisi (lencana "Tersimpan"/"Baru", tombol hapus di sudut), dan kotak PDF berada di bawah foto selebar penuh. Logo dan foto hiasan tidak memakai pratinjau.

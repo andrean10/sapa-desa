@@ -256,6 +256,10 @@ Saat ini kosong dan UI-nya ditunda; fungsi hari kerja otomatis Senin–Jumat bil
 
 Kosong saat ini; diisi admin/Kanwil lewat dashboard (rencana awal: apa itu Timpora, Pimpasa, TPPO/TPPM, paspor, izin tinggal).
 
+### 4.14a Hapus aduan (fungsi `public.hapus_laporan`)
+
+Aduan secara bawaan **tidak bisa dihapus**: `laporan` tanpa policy DELETE, `riwayat_status` terkunci trigger `riwayat_status_kunci`, dan FK `riwayat_status.laporan_id` serta `laporan.laporan_sebelumnya_id` bersifat RESTRICT. Fungsi `hapus_laporan(p_laporan_id)` (SECURITY DEFINER, hanya akun `admin` aktif) membuka kunci itu hanya selama satu transaksi (penanda `sapa.hapus_laporan`), menghapus riwayat dan aduan (penanda dibaca ikut terhapus), mencatatnya di `log_aktivitas`, dan mengembalikan `foto_path`. Aduan yang dirujuk aduan lain ditolak. Berkas: migrasi `07-hapus-laporan-admin.sql` (di luar repo).
+
 ### 4.15 `log_aktivitas`
 
 Audit log. **Aktif di VPS (production)**: 11 trigger `catat_*` berstatus enabled. Di staging cloud trigger tetap disabled. Halaman `/admin/log` (admin saja) membacanya lewat `GET /api/admin/log`. Belum ada retensi/pembersihan. Hanya admin yang bisa membaca. Tidak bisa diubah atau dihapus. Kolom: `id`, `waktu`, `akun_id`, `username`, `peran`, `kantor_id`, `pegawai_id`, `pegawai_nama`, `aksi` (`tambah`/`ubah`/`hapus`/`lainnya`), `tabel`, `baris_id`, `data_lama`, `data_baru`, `keterangan`. Tidak ada foreign key (identitas disalin sebagai teks).
