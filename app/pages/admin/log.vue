@@ -2,6 +2,7 @@
 import { ChevronRight, ScrollText, Search, X } from '@lucide/vue'
 import { useDebounceFn } from '@vueuse/core'
 import { Button } from '~/components/ui/button'
+import { Checkbox } from '~/components/ui/checkbox'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '~/components/ui/dialog'
 import { Input } from '~/components/ui/input'
 import { NativeSelect, NativeSelectOption } from '~/components/ui/native-select'
@@ -20,18 +21,18 @@ type BarisLog = {
 const api = useApi()
 const hariIni = tanggalHariIniWib()
 const halaman = ref(1)
-const filter = reactive({ akun: '', tabel: '', aksi: '', dari: '', sampai: '' })
+const filter = reactive({ akun: '', tabel: '', aksi: '', dari: '', sampai: '', sistem: false })
 const cari = ref('')
 const terapkanCari = useDebounceFn((nilai: string) => { filter.akun = nilai.trim() }, 350)
 watch(cari, nilai => terapkanCari(nilai))
 watch(filter, () => { halaman.value = 1 }, { deep: true })
 
 const { data, pending, error, refresh } = await useAsyncData('admin-log', () => api<{ data: BarisLog[]; total: number; halaman: number; kantor: { id: string; nama_singkat: string }[] }>('/api/admin/log', {
-  query: { halaman: halaman.value, ...Object.fromEntries(Object.entries(filter).filter(([, nilai]) => nilai !== '')) }
+  query: { halaman: halaman.value, ...Object.fromEntries(Object.entries(filter).filter(([, nilai]) => nilai !== '' && nilai !== false)) }
 }), { lazy: true, watch: [halaman, () => JSON.stringify(filter)], default: () => ({ data: [], total: 0, halaman: 1, kantor: [] }) })
 
-const adaFilter = computed(() => Boolean(filter.akun || filter.tabel || filter.aksi || filter.dari || filter.sampai))
-function resetFilter() { Object.assign(filter, { akun: '', tabel: '', aksi: '', dari: '', sampai: '' }); cari.value = '' }
+const adaFilter = computed(() => Boolean(filter.akun || filter.tabel || filter.aksi || filter.dari || filter.sampai || filter.sistem))
+function resetFilter() { Object.assign(filter, { akun: '', tabel: '', aksi: '', dari: '', sampai: '', sistem: false }); cari.value = '' }
 
 const namaKantor = computed(() => Object.fromEntries(data.value.kantor.map(item => [item.id, item.nama_singkat])))
 const labelTabel = (tabel: string | null) => TABEL_LOG.find(item => item.value === tabel)?.label ?? tabel ?? '—'
@@ -66,7 +67,7 @@ function tampil(nilai: unknown): string {
 
 <template>
   <div class="grid gap-5">
-    <DashboardKepalaHalaman judul="Log aktivitas" deskripsi="Catatan perubahan data oleh akun petugas dan admin. Hanya admin yang dapat melihatnya; catatan tidak dapat diubah atau dihapus." />
+    <DashboardKepalaHalaman judul="Log aktivitas" deskripsi="Catatan perubahan data oleh akun petugas dan admin (catatan impor data oleh sistem disembunyikan, bisa ditampilkan lewat filter). Hanya admin yang dapat melihatnya; catatan tidak dapat diubah atau dihapus." />
 
     <DashboardBingkaiTabel>
       <template #toolbar>
@@ -94,6 +95,7 @@ function tampil(nilai: unknown): string {
             <label for="log-sampai" class="sr-only">Sampai tanggal</label>
             <input id="log-sampai" v-model="filter.sampai" type="date" :min="filter.dari" :max="hariIni" class="h-8 min-w-0 flex-1 bg-transparent text-sm outline-none">
           </div>
+          <label class="flex h-9 cursor-pointer items-center gap-2 rounded-md border bg-card px-3 text-sm shadow-xs" :class="filter.sistem ? 'border-primary/50 text-primary' : ''" title="Catatan tanpa akun, mis. impor atau migrasi data awal"><Checkbox v-model="filter.sistem" />Termasuk catatan sistem</label>
           <Button v-if="adaFilter" variant="ghost" class="h-9 text-muted-foreground" @click="resetFilter"><X class="size-4" />Reset</Button>
         </div>
       </template>

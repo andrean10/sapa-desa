@@ -83,11 +83,12 @@ export async function daftarLog(event: H3Event) {
   const aksi = teks(query.aksi)
   const dari = teks(query.dari)
   const sampai = teks(query.sampai)
+  const termasukSistem = query.sistem === 'true'
   const tanggalValid = (nilai?: string) => !nilai || /^\d{4}-\d{2}-\d{2}$/.test(nilai)
   if (!Number.isInteger(halaman) || halaman < 1 || (tabel && !TABEL_LOG.some(item => item.value === tabel)) || (aksi && !AKSI_LOG.some(item => item.value === aksi)) || !tanggalValid(dari) || !tanggalValid(sampai) || (dari && sampai && dari > sampai)) {
     throw createError({ statusCode: 400, statusMessage: 'Filter log tidak valid.' })
   }
-  const hasil = await daftarLogAktivitas(buatClientSesiUser(event), halaman, { akun, tabel, aksi, dari, sampai })
+  const hasil = await daftarLogAktivitas(buatClientSesiUser(event), halaman, { akun, tabel, aksi, dari, sampai, termasukSistem })
   if (hasil.error) throw createError({ statusCode: 503, statusMessage: 'Log aktivitas belum dapat dimuat.' })
   return { data: hasil.data ?? [], total: hasil.count ?? 0, halaman, kantor: hasil.kantor }
 }

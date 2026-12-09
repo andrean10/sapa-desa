@@ -1,7 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '../../shared/types/database.types'
 
-export type FilterLog = { akun?: string; tabel?: string; aksi?: string; dari?: string; sampai?: string }
+/** `termasukSistem`: catatan tanpa akun (impor/migrasi data, skrip) ikut ditampilkan; bawaannya disembunyikan. */
+export type FilterLog = { akun?: string; tabel?: string; aksi?: string; dari?: string; sampai?: string; termasukSistem?: boolean }
 const PER_HALAMAN = 20
 
 /** Log aktivitas (hanya admin yang boleh membaca; RLS menolak akun lain). Terbaru dulu. */
@@ -11,6 +12,7 @@ export async function daftarLogAktivitas(client: SupabaseClient<Database>, halam
     .select('id, waktu, akun_id, username, peran, kantor_id, aksi, tabel, baris_id, data_lama, data_baru, keterangan', { count: 'exact' })
     .order('waktu', { ascending: false })
     .range(awal, awal + PER_HALAMAN - 1)
+  if (!filter.termasukSistem) query = query.not('akun_id', 'is', null)
   if (filter.akun) query = query.ilike('username', `%${filter.akun}%`)
   if (filter.tabel) query = query.eq('tabel', filter.tabel)
   if (filter.aksi) query = query.eq('aksi', filter.aksi)
